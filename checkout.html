@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Loja</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .checkout-wrapper {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            grid-column: 1/-1;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-section {
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .form-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .order-summary {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #007bff;
+        }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-checkout:hover {
+            background-color: #0056b3;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* OTP Modal Styles */
+        .modal-otp {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal-otp.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-otp-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .modal-otp-content h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .modal-otp-content p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .otp-input {
+            font-size: 18px;
+            padding: 15px;
+            border: 2px solid #007bff;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-confirm-otp {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-confirm-otp:hover {
+            background-color: #218838;
+        }
+
+        .btn-cancel-otp {
+            width: 100%;
+            padding: 12px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-cancel-otp:hover {
+            background-color: #5a6268;
+        }
+
+        .otp-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .otp-message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .otp-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="checkout-wrapper">
+            <h1>Finalizar Compra</h1>
+
+            <div>
+                <div class="form-section">
+                    <h2>Endereço de Entrega</h2>
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" placeholder="João Silva">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" placeholder="joao@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Rua</label>
+                        <input type="text" placeholder="Rua Principal">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Número</label>
+                            <input type="text" placeholder="123">
+                        </div>
+                        <div class="form-group">
+                            <label>CEP</label>
+                            <input type="text" placeholder="12345-678">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Cidade</label>
+                            <input type="text" placeholder="São Paulo">
+                        </div>
+                        <div class="form-group">
+                            <label>Estado</label>
+                            <input type="text" placeholder="SP">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Pagamento</h2>
+                    <div class="form-group">
+                        <label>Modo de Pagamento</label>
+                        <select id="paymentMethod">
+                            <option value="credit">Cartão de Crédito</option>
+                            <option value="boleto">Boleto Bancário</option>
+                            <option value="pix">PIX</option>
+                            <option value="transfer">Transferência</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-summary">
+                <h2>Resumo do Pedido</h2>
+                <div class="summary-item">
+                    <span>Produto 1</span>
+                    <span>R$ 99,90</span>
+                </div>
+                <div class="summary-item">
+                    <span>Produto 2</span>
+                    <span>R$ 149,90</span>
+                </div>
+                <div class="summary-item">
+                    <span>Frete</span>
+                    <span>R$ 15,00</span>
+                </div>
+                <div class="summary-total">
+                    <span>Total:</span>
+                    <span>R$ 264,80</span>
+                </div>
+                <button class="btn-checkout" onclick="initiateOTP()">Confirmar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Confirmation Modal -->
+    <div class="modal-otp" id="otpModal">
+        <div class="modal-otp-content">
+            <h2>Confirmar Pedido</h2>
+            <p>Um código de confirmação foi enviado por mensagem para seu telefone.</p>
+            <p id="otpCodeDisplay" style="color: #007bff; font-weight: bold; font-size: 16px; margin-bottom: 20px;"></p>
+            <input type="text" id="otpInput" class="otp-input" placeholder="Digite o código" maxlength="6">
+            <button class="btn-confirm-otp" onclick="confirmOTP()">Confirmar</button>
+            <button class="btn-cancel-otp" onclick="cancelOTP()">Cancelar</button>
+            <div id="otpMessage" class="otp-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let generatedOTP = '';
+
+        function initiateOTP() {
+            // Generate random 6-digit code
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Show code to user (in real scenario, would be hidden)
+            document.getElementById('otpCodeDisplay').textContent = `Seu código: ${generatedOTP}`;
+            
+            // Clear input and message
+            document.getElementById('otpInput').value = '';
+            document.getElementById('otpMessage').style.display = 'none';
+            document.getElementById('otpInput').focus();
+            
+            // Show modal
+            document.getElementById('otpModal').classList.add('active');
+        }
+
+        function confirmOTP() {
+            const enteredOTP = document.getElementById('otpInput').value;
+            const messageEl = document.getElementById('otpMessage');
+            
+            if (enteredOTP === generatedOTP) {
+                messageEl.textContent = '✓ Código confirmado! Processando pedido...';
+                messageEl.className = 'otp-message success';
+                messageEl.style.display = 'block';
+                
+                setTimeout(() => {
+                    alert('Pedido confirmado com sucesso!');
+                    document.getElementById('otpModal').classList.remove('active');
+                    // Aqui iria a lógica para finalizar o pedido (enviar para backend, etc)
+                }, 1500);
+            } else {
+                messageEl.textContent = '✗ Código incorreto. Tente novamente.';
+                messageEl.className = 'otp-message error';
+                messageEl.style.display = 'block';
+                document.getElementById('otpInput').value = '';
+                document.getElementById('otpInput').focus();
+            }
+        }
+
+        function cancelOTP() {
+            document.getElementById('otpModal').classList.remove('active');
+            document.getElementById('otpInput').value = '';
+            document.getElementById('otpMessage').style.display = 'none';
+        }
+
+        // Allow Enter key to submit OTP
+        document.addEventListener('DOMContentLoaded', function() {
+            const otpInput = document.getElementById('otpInput');
+            otpInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    confirmOTP();
+                }
+            });
+        });
+    </script>
