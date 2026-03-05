@@ -253,46 +253,29 @@
                         <label>Nome Completo</label>
                         <input type="text" placeholder="João Silva">
                     </div>
-                    <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" placeholder="joao@email.com">
-                    </div>
-                    <div class="form-group">
-                        <label>Rua</label>
-                        <input type="text" placeholder="Rua Principal">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Número</label>
-                            <input type="text" placeholder="123">
-                        </div>
-                        <div class="form-group">
-                            <label>CEP</label>
-                            <input type="text" placeholder="12345-678">
-                        </div>
-                    </div>
                     <div class="form-row">
                         <div class="form-group">
                             <label>Cidade</label>
-                            <input type="text" placeholder="São Paulo">
+                            <input type="text" placeholder="Lubango">
                         </div>
                         <div class="form-group">
-                            <label>Estado</label>
-                            <input type="text" placeholder="SP">
+                            <label>Bairro</label>
+                            <input type="text" placeholder="Lucrécia">
                         </div>
                     </div>
-                </div>
-
-                <div class="form-section">
-                    <h2>Pagamento</h2>
-                    <div class="form-group">
-                        <label>Modo de Pagamento</label>
-                        <select id="paymentMethod">
-                            <option value="credit">Cartão de Crédito</option>
-                            <option value="boleto">Boleto Bancário</option>
-                            <option value="pix">PIX</option>
-                            <option value="transfer">Transferência</option>
-                        </select>
+                        <div class="form-group">
+                            <label>Rua</label>
+                            <input type="text" placeholder="Rua">
+                        </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Telefone</label>
+                            <input type="text" placeholder="923456789">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" placeholder="joao@email.com">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -314,6 +297,24 @@
                 <div class="summary-total">
                     <span>Total:</span>
                     <span>R$ 264,80</span>
+                </div>
+
+                <div style="margin-top: 20px; font-size: 12px; color: #777;">
+                    <p>Ao clicar em "Confirmar Pedido", um código de confirmação será enviado para seu telefone ou email.<br>
+                    Receber por:</p>
+                    <br>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="otpEmail" style="text-align: center;">Email</label>
+                            <input type="radio" name="otpMethod" id="otpEmail">
+                        </div>
+                        <div class="form-group">
+                            <label for="otpPhone" style="text-align: center;">Telefone</label>
+                            <input type="radio" name="otpMethod" id="otpPhone" checked>
+                        </div>
+                    </div>
+                    
+                    
                 </div>
                 <button class="btn-checkout" onclick="initiateOTP()">Confirmar Pedido</button>
             </div>

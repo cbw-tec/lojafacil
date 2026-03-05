@@ -554,13 +554,108 @@
                 max-width: 100%;
             }
         }
+
+        /* Footer Styles */
+        footer {
+            background: #333;
+            color: white;
+            padding: 40px 20px;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-section h3 {
+            color: #ff4444;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .footer-section p {
+            line-height: 1.6;
+            color: #ddd;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #ff4444;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #444;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .social-icons a:hover {
+            background: #ff4444;
+            transform: scale(1.1);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            color: #999;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            footer {
+                padding: 30px 15px;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .footer-section h3 {
+                font-size: 16px;
+            }
+
+            .footer-section p,
+            .footer-section a {
+                font-size: 13px;
+            }
+        }
     </style>
 </head>
 <body>
     <header>
-        <h1>🛍️ Loja Virtual</h1>
+        <h1>🛍️</h1>
         <div class="cart-icon" onclick="toggleCart()">
-            🛒 Carrinho
+            🛒
             <span class="cart-count" id="cartCount">0</span>
         </div>
     </header>
@@ -619,10 +714,52 @@
         <div class="products" id="products"></div>
     </div>
 
+    <!-- Sobre a Loja, contactos, e icones de redes sociais -->
+    <footer>
+        <div class="footer-content">
+            <!-- Sobre a Loja -->
+            <div class="footer-section">
+                <h3>📦 Sobre a Loja</h3>
+                <p>Bem-vindo à Loja Virtual! Somos uma plataforma de comércio eletrônico dedicada a oferecer produtos de qualidade com os melhores preços do mercado.</p>
+                <p>Nossa missão é proporcionar uma experiência de compra segura, fácil e agradável para todos os nossos clientes.</p>
+            </div>
+
+            <!-- Contatos -->
+            <div class="footer-section">
+                <h3>📞 Contatos</h3>
+                <p><strong>Email:</strong></p>
+                <a href="mailto:contato@lojavirus.com.br">contato@lojavirus.com.br</a>
+                <p style="margin-top: 15px;"><strong>Telefone:</strong></p>
+                <a href="tel:+5511999999999">(11) 99999-9999</a>
+                <p style="margin-top: 15px;"><strong>Endereço:</strong></p>
+                <p>Rua das Compras, 123<br>São Paulo, SP - Brasil</p>
+            </div>
+
+            <!-- Redes Sociais -->
+            <div class="footer-section">
+                <h3>🌐 Redes Sociais</h3>
+                <p>Siga-nos nas redes sociais para promoções e novidades:</p>
+                <div class="social-icons">
+                    <a href="https://facebook.com" target="_blank" title="Facebook">f</a>
+                    <a href="https://twitter.com" target="_blank" title="Twitter">𝕏</a>
+                    <a href="https://instagram.com" target="_blank" title="Instagram">📷</a>
+                    <a href="https://tiktok.com" target="_blank" title="TikTok">🎵</a>
+                    <a href="https://youtube.com" target="_blank" title="YouTube">▶</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé -->
+        <div class="footer-bottom">
+            <p>&copy; 2026 Loja Virtual. Todos os direitos reservados. | <a href="#" style="color: #999;">Política de Privacidade</a> | <a href="#" style="color: #999;">Termos de Uso</a></p>
+        </div>
+    </footer>
+    <!-- termina o slide horizontal -->
+
     <script>
         const banners = [
             'https://www.rcuw.org/wp-content/themes/champion/images/SM-placeholder.png?text=Banner+1',
-            'https://www.rcuw.org/wp-content/themes/champion/images/SM-placeholder.png?text=Banner+2',
+            'https://images.pexels.com/photos/29586317/pexels-photo-29586317.jpeg?text=Banner+2',
             'https://www.rcuw.org/wp-content/themes/champion/images/SM-placeholder.png?text=Banner+3'
         ];
 
