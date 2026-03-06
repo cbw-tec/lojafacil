@@ -255,6 +255,67 @@
                     </div>
                     <div class="form-row">
                         <div class="form-group">
+                            <label>Província</label>
+                            <select id="provincia" onchange="updateMunicipios()">
+                                <option value="">Selecione uma província</option>
+                                <option value="bengo">Bengo</option>
+                                <option value="benguela">Benguela</option>
+                                <option value="bie">Bié</option>
+                                <option value="cabinda">Cabinda</option>
+                                <option value="cuanza-norte">Cuanza Norte</option>
+                                <option value="cuanza-sul">Cuanza Sul</option>
+                                <option value="cunene">Cunene</option>
+                                <option value="huambo">Huambo</option>
+                                <option value="huila">Huíla</option>
+                                <option value="luanda">Luanda</option>
+                                <option value="lunda-norte">Lunda Norte</option>
+                                <option value="lunda-sul">Lunda Sul</option>
+                                <option value="malanje">Malanje</option>
+                                <option value="moxico">Moxico</option>
+                                <option value="namibe">Namibe</option>
+                                <option value="uige">Uíge</option>
+                                <option value="zaire">Zaire</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Município</label>
+                            <select id="municipio" disabled onchange="updateFrete()">
+                                <option value="">Selecione um município</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; padding: 10px; background: #f0f8ff; border-radius: 4px; border-left: 4px solid #007bff;">
+                        <small style="color: #007bff; font-weight: 500;">
+                            💰 O frete será calculado automaticamente baseado na sua localização selecionada.
+                        </small>
+                        <details style="margin-top: 8px;">
+                            <summary style="cursor: pointer; font-weight: 500; color: #007bff;">Ver tabela de fretes</summary>
+                            <div style="margin-top: 10px; font-size: 12px; color: #555;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                                    <div><strong>Província</strong></div><div><strong>Frete (Kz)</strong></div>
+                                    <div>Luanda</div><div>1.500,00</div>
+                                    <div>Bengo</div><div>2.500,00</div>
+                                    <div>Zaire</div><div>2.800,00</div>
+                                    <div>Cuanza Norte</div><div>3.000,00</div>
+                                    <div>Cuanza Sul</div><div>3.200,00</div>
+                                    <div>Uíge</div><div>3.300,00</div>
+                                    <div>Malanje</div><div>3.600,00</div>
+                                    <div>Huambo</div><div>3.800,00</div>
+                                    <div>Benguela</div><div>3.500,00</div>
+                                    <div>Bié</div><div>4.000,00</div>
+                                    <div>Huíla</div><div>4.200,00</div>
+                                    <div>Namibe</div><div>4.500,00</div>
+                                    <div>Cabinda</div><div>5.000,00</div>
+                                    <div>Lunda Sul</div><div>5.200,00</div>
+                                    <div>Lunda Norte</div><div>5.500,00</div>
+                                    <div>Moxico</div><div>5.800,00</div>
+                                    <div>Cunene</div><div>6.000,00</div>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
                             <label>Cidade</label>
                             <input type="text" placeholder="Lubango">
                         </div>
@@ -284,19 +345,19 @@
                 <h2>Resumo do Pedido</h2>
                 <div class="summary-item">
                     <span>Produto 1</span>
-                    <span>R$ 99,90</span>
+                    <span>Kz 99,90</span>
                 </div>
                 <div class="summary-item">
                     <span>Produto 2</span>
-                    <span>R$ 149,90</span>
+                    <span>Kz 149,90</span>
                 </div>
-                <div class="summary-item">
+                <div class="summary-item" id="freteItem">
                     <span>Frete</span>
-                    <span>R$ 15,00</span>
+                    <span id="fretePrice">Kz 0,00</span>
                 </div>
                 <div class="summary-total">
                     <span>Total:</span>
-                    <span>R$ 264,80</span>
+                    <span id="totalPrice">Kz 264,80</span>
                 </div>
 
                 <div style="margin-top: 20px; font-size: 12px; color: #777;">
@@ -390,5 +451,79 @@
                     confirmOTP();
                 }
             });
+
+            // Adicionar event listener para o select de município
+            const municipioSelect = document.getElementById('municipio');
+            municipioSelect.addEventListener('change', updateFrete);
         });
+
+        // Dados das províncias e municípios de Angola com preços de frete
+        const municipiosPorProvincia = {
+            'bengo': { municipios: ['Ambriz', 'Bula Atumba', 'Dande', 'Dembos', 'Nambuangongo', 'Pango Aluquém', 'Quicama'], frete: 2500 },
+            'benguela': { municipios: ['Balombo', 'Baía Farta', 'Benguela', 'Bocoio', 'Caimbambo', 'Catumbela', 'Chongorói', 'Cubal', 'Ganda', 'Lobito'], frete: 3500 },
+            'bie': { municipios: ['Andulo', 'Camacupa', 'Catabola', 'Chinguar', 'Chitembo', 'Cuemba', 'Cunhinga', 'Kuito', 'Nharea'], frete: 4000 },
+            'cabinda': { municipios: ['Belize', 'Buco-Zau', 'Cabinda', 'Cacongo'], frete: 5000 },
+            'cuanza-norte': { municipios: ['Ambaca', 'Banga', 'Bolongongo', 'Cambambe', 'Cazengo', 'Golungo Alto', 'Gonguembo', 'Lucala', 'Quiculungo', 'Samba Cajú'], frete: 3000 },
+            'cuanza-sul': { municipios: ['Amboim', 'Cassongue', 'Cela', 'Conda', 'Ebo', 'Libolo', 'Mussende', 'Porto Amboim', 'Quibala', 'Quilenda', 'Seles', 'Sumbe'], frete: 3200 },
+            'cunene': { municipios: ['Cahama', 'Cuanhama', 'Curoca', 'Cuvelai', 'Namacunde', 'Ombadja'], frete: 6000 },
+            'huambo': { municipios: ['Bailundo', 'Cachiungo', 'Caála', 'Ecunha', 'Huambo', 'Londuimbali', 'Longonjo', 'Mungo', 'Tchicala-Tcholoanga', 'Tchindjenje', 'Ucuma'], frete: 3800 },
+            'huila': { municipios: ['Caconda', 'Cacula', 'Caluquembe', 'Chiange', 'Chibia', 'Chicomba', 'Chipindo', 'Cuvango', 'Humpata', 'Jamba', 'Lubango', 'Matala', 'Quilengues', 'Quipungo'], frete: 4200 },
+            'luanda': { municipios: ['Belas', 'Cacuaco', 'Cazenga', 'Ícolo e Bengo', 'Luanda', 'Quilamba Quiaxi', 'Quissama', 'Talatona', 'Viana'], frete: 1500 },
+            'lunda-norte': { municipios: ['Cambulo', 'Capenda-Camulemba', 'Caungula', 'Chitato', 'Cuango', 'Cuílo', 'Lóvua', 'Lubalo', 'Lucapa', 'Xá-Muteba'], frete: 5500 },
+            'lunda-sul': { municipios: ['Cacolo', 'Dala', 'Muconda', 'Saurimo'], frete: 5200 },
+            'malanje': { municipios: ['Cacuso', 'Calandula', 'Cambundi-Catembo', 'Cangandala', 'Caombo', 'Cuaba Nzoji', 'Cunda-Dia-Baze', 'Luquembo', 'Malanje', 'Marimba', 'Massango', 'Mucari', 'Quela', 'Quirima'], frete: 3600 },
+            'moxico': { municipios: ['Alto Zambeze', 'Bundas', 'Cameia', 'Luau', 'Luacano', 'Luchazes', 'Moxico'], frete: 5800 },
+            'namibe': { municipios: ['Bibala', 'Camucuio', 'Moçâmedes', 'Tômbua', 'Virei'], frete: 4500 },
+            'uige': { municipios: ['Alto Cauale', 'Ambuíla', 'Bembe', 'Buengas', 'Bungo', 'Damba', 'Milunga', 'Mucaba', 'Negage', 'Puri', 'Quimbele', 'Quitexe', 'Sanza Pombo', 'Songo', 'Uíge', 'Zombo'], frete: 3300 },
+            'zaire': { municipios: ['Cuimba', 'M\'Banza Kongo', 'Nóqui', 'N\'Zeto', 'Soyo', 'Tomboco'], frete: 2800 }
+        };
+
+        function updateMunicipios() {
+            const provinciaSelect = document.getElementById('provincia');
+            const municipioSelect = document.getElementById('municipio');
+            const selectedProvincia = provinciaSelect.value;
+
+            // Limpar opções atuais
+            municipioSelect.innerHTML = '<option value="">Selecione um município</option>';
+
+            if (selectedProvincia && municipiosPorProvincia[selectedProvincia]) {
+                // Habilitar o select de município
+                municipioSelect.disabled = false;
+
+                // Adicionar municípios da província selecionada
+                municipiosPorProvincia[selectedProvincia].municipios.forEach(municipio => {
+                    const option = document.createElement('option');
+                    option.value = municipio.toLowerCase().replace(/\s+/g, '-');
+                    option.textContent = municipio;
+                    municipioSelect.appendChild(option);
+                });
+
+                // Atualizar frete
+                updateFrete();
+            } else {
+                // Desabilitar se nenhuma província selecionada
+                municipioSelect.disabled = true;
+                updateFrete();
+            }
+        }
+
+        function updateFrete() {
+            const provinciaSelect = document.getElementById('provincia');
+            const selectedProvincia = provinciaSelect.value;
+            const fretePriceEl = document.getElementById('fretePrice');
+            const totalPriceEl = document.getElementById('totalPrice');
+
+            let frete = 0;
+            if (selectedProvincia && municipiosPorProvincia[selectedProvincia]) {
+                frete = municipiosPorProvincia[selectedProvincia].frete;
+            }
+
+            // Atualizar preço do frete
+            fretePriceEl.textContent = `Kz ${frete.toFixed(2)}`;
+
+            // Calcular novo total (produtos + frete)
+            const subtotal = 249.80; // Valor fixo dos produtos para este exemplo
+            const total = subtotal + frete;
+            totalPriceEl.textContent = `Kz ${total.toFixed(2)}`;
+        }
     </script>
