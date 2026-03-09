@@ -481,6 +481,7 @@
             }
         }
     </style>
+    <script src="auth.js"></script>
 </head>
 <body>
     <header>
@@ -647,14 +648,10 @@
 
         function checkout() {
             if (cart.length === 0) {
-                alert('Carrinho vazio!');
+                notificationModal.warning('Seu carrinho está vazio. Adicione produtos antes de finalizar a compra.', 'Carrinho Vazio');
                 return;
             }
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            alert(`Compra realizada! Total: R$ ${total.toFixed(2)}`);
-            cart = [];
-            updateCart();
-            toggleCart();
+            window.location.href = 'checkout.html';
         }
 
         renderProducts();
@@ -1231,6 +1228,7 @@
             }
         }
     </style>
+    <script src="auth.js"></script>
 </head>
 <body>
     <header>
@@ -1473,14 +1471,10 @@
 
         function checkout() {
             if (cart.length === 0) {
-                alert('Carrinho vazio!');
+                notificationModal.warning('Seu carrinho está vazio. Adicione produtos antes de finalizar a compra.', 'Carrinho Vazio');
                 return;
             }
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            alert(`Compra realizada! Total: R$ ${total.toFixed(2)}`);
-            cart = [];
-            updateCart();
-            toggleCart();
+            window.location.href = 'checkout.html';
         }
 
         function openProductModal(productId) {

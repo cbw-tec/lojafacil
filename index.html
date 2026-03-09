@@ -761,15 +761,37 @@
             }
         }
         </style>
+    <script src="auth.js"></script>
 </head>
 <body>
     <header>
         <h1>🛍️</h1>
-        <div class="cart-icon" onclick="toggleCart()">
-            🛒
-            <span class="cart-count" id="cartCount">0</span>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <div id="userPanelHeader" style="display: none;">
+                <a href="historico.html" style="color: white; text-decoration: none; padding: 8px 16px; background: #667eea; border-radius: 4px; font-size: 14px;">📦 Meus Pedidos</a>
+            </div>
+            <div id="userAuthPanel"></div>
+            <a href="login-otp.html" id="loginLink" style="display: none; color: white; text-decoration: none; padding: 8px 16px; background: #667eea; border-radius: 4px; font-size: 14px;">📦 Meus Pedidos</a>
+            <div class="cart-icon" onclick="toggleCart()">
+                🛒
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
         </div>
     </header>
+
+    <script>
+        // Verif icar autenticação ao carregar a página
+        window.addEventListener('load', function() {
+            if (otpAuth.isAuthenticated()) {
+                document.getElementById('userPanelHeader').style.display = 'block';
+                document.getElementById('loginLink').style.display = 'none';
+                createUserPanel('userAuthPanel');
+            } else {
+                document.getElementById('userPanelHeader').style.display = 'none';
+                document.getElementById('loginLink').style.display = 'block';
+            }
+        });
+    </script>
 
     <!-- Cookie Consent Banner -->
     <div class="cookie-banner" id="cookieBanner">
@@ -987,7 +1009,7 @@
                 ] }
         ];
 
-        let cart = [];
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
         function renderProducts() {
             const productsDiv = document.getElementById('products');
@@ -1086,6 +1108,9 @@
             const totalPriceSpan = document.getElementById('totalPrice');
             const modalTotalPriceSpan = document.getElementById('modalTotalPrice');
 
+            // Persist to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+
             if (cart.length === 0) {
                 const emptyMessage = '<div class="empty-cart">Carrinho vazio</div>';
                 if (cartItemsDiv) cartItemsDiv.innerHTML = emptyMessage;
@@ -1129,14 +1154,10 @@
 
         function checkout() {
             if (cart.length === 0) {
-                alert('Carrinho vazio!');
+                notificationModal.warning('Seu carrinho está vazio. Adicione produtos antes de finalizar a compra.', 'Carrinho Vazio');
                 return;
             }
-            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            alert(`Compra realizada! Total: Kz ${total.toFixed(2)}`);
-            cart = [];
-            updateCart();
-            toggleCart();
+            window.location.href = 'checkout.html';
         }
 
         function openProductModal(productId) {
@@ -1271,6 +1292,31 @@
         startBanners();
         renderProducts();
         checkCookieConsent();
+        updateCart(); // Sincroniza carrinho ao carregar a página
+
+        // Listen for storage changes from other tabs/windows
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cart') {
+                cart = JSON.parse(e.newValue) || [];
+                updateCart();
+            }
+        });
+
+        // Sincroniza carrinho quando a aba fica visível (volta de outra aba)
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
+                cart = storedCart;
+                updateCart();
+            }
+        });
+
+        // Sincroniza também quando a janela ganha foco
+        window.addEventListener('focus', () => {
+            const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart = storedCart;
+            updateCart();
+        });
     </script>
 </body>
 </html>

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificação OTP - Histórico de Pedidos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container-otp {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-section h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .logo-section p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* Estágio 1: Entrada de contato */
+        .contact-input-section {
+            margin-bottom: 25px;
+        }
+
+        .contact-input-section label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .contact-input-section input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .contact-input-section input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* Seleção de método */
+        .method-selection {
+            margin: 25px 0;
+        }
+
+        .method-selection label {
+            display: block;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        .method-selection input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .method-selection span {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Estágio 2: Verificação OTP */
+        .otp-input-section {
+            display: none;
+            margin-bottom: 25px;
+        }
+
+        .otp-input-section.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .otp-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .otp-header h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .otp-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .contact-display {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .contact-display .contact-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .otp-inputs input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 24px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 600;
+        }
+
+        .otp-inputs input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .otp-inputs input::-webkit-outer-spin-button,
+        .otp-inputs input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .timer .time-remaining {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        /* Botões */
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            color: #667eea;
+            text-decoration: underline;
+            padding: 0;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-link:hover {
+            color: #764ba2;
+        }
+
+        .resend-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        /* Mensagens */
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .message.success {
+            display: block;
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .message.info {
+            display: block;
+            background: #eef;
+            color: #33c;
+            border: 1px solid #ccf;
+        }
+
+        /* Responsivo */
+        @media (max-width: 600px) {
+            .container-otp {
+                padding: 30px 20px;
+            }
+
+            .logo-section h1 {
+                font-size: 24px;
+            }
+
+            .otp-inputs {
+                gap: 8px;
+            }
+
+            .otp-inputs input {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .back-to-contact {
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-otp">
+        <!-- Seção do Logo -->
+        <div class="logo-section">
+            <h1>🛍️ Loja Online</h1>
+            <p>Aceda ao seu histórico de pedidos</p>
+        </div>
+
+        <!-- Mensagens de Status -->
+        <div id="messageAlert" class="message"></div>
+
+        <!-- Estágio 1: Entrada de Contato -->
+        <div id="stage1" class="contact-input-section">
+            <label for="contactInput">Email ou Telefone</label>
+            <input 
+                type="text" 
+                id="contactInput" 
+                placeholder="exemplo@email.com ou +244 923456789"
+                autocomplete="off"
+            >
+            <div class="input-hint">Digite seu email ou número de telefone registado</div>
+
+            <div class="method-selection" style="margin-top: 25px;">
+                <label>
+                    <input type="radio" name="method" value="email" checked>
+                    <span>📧 Receber OTP por Email</span>
+                </label>
+                <label>
+                    <input type="radio" name="method" value="phone">
+                    <span>📱 Receber OTP por SMS</span>
+                </label>
+            </div>
+
+            <div class="button-group">
+                <button id="sendOtpBtn" class="btn btn-primary">Enviar Código OTP</button>
+            </div>
+
+            <div style="text-align: center; font-size: 13px; color: #999;">
+                Ainda não tem acesso? <a href="index.html" style="color: #667eea; text-decoration: none;">Consulte o catálogo</a>
+            </div>
+        </div>
+
+        <!-- Estágio 2: Verificação OTP -->
+        <div id="stage2" class="otp-input-section">
+            <div class="otp-header">
+                <h2>Verifique seu código</h2>
+                <p>Introduza o código de 6 dígitos enviado</p>
+            </div>
+
+            <div class="contact-display">
+                Enviado para: <span class="contact-value" id="contactDisplay"></span>
+            </div>
+
+            <div class="otp-inputs" id="otpContainer">
+                <input type="number" class="otp-input" min="0" max="9" maxlength="1" inputmode="numeric">
+                <input type="number" class="otp-input" min="0" max="9" maxlength="1" inputmode="numeric">
+                <input type="number" class="otp-input" min="0" max="9" maxlength="1" inputmode="numeric">
+                <input type="number" class="otp-input" min="0" max="9" maxlength="1" inputmode="numeric">
+                <input type="number" class="otp-input" min="0" max="9" maxlength="1" inputmode="numeric">
+                <input type="number" class="otp-input" min="0" max="9" maxlength="1" inputmode="numeric">
+            </div>
+
+            <div class="timer">
+                Código expira em: <span class="time-remaining" id="timerDisplay">5:00</span>
+            </div>
+
+            <div class="button-group">
+                <button id="verifyOtpBtn" class="btn btn-primary">Verificar Código</button>
+            </div>
+
+            <div class="back-to-contact">
+                <button id="backToContactBtn" class="btn-link">Voltar e mudar contato</button>
+            </div>
+
+            <div class="resend-link">
+                <span>Não recebeu o código? </span>
+                <button id="resendOtpBtn" class="btn-link">Reenviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        // Simulação de dados - Em produção, isso seria validado no servidor
+        const VALID_OTP = '123456'; // OTP padrão para teste
+        const OTP_TIMEOUT = 300; // 5 minutos em segundos
+
+        let currentOtp = '';
+        let otpExpireTime = 0;
+        let timerInterval = null;
+        let selectedContact = '';
+        let selectedMethod = 'email';
+
+        // Elementos do DOM
+        const contactInput = document.getElementById('contactInput');
+        const sendOtpBtn = document.getElementById('sendOtpBtn');
+        const stage1 = document.getElementById('stage1');
+        const stage2 = document.getElementById('stage2');
+        const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+        const backToContactBtn = document.getElementById('backToContactBtn');
+        const resendOtpBtn = document.getElementById('resendOtpBtn');
+        const messageAlert = document.getElementById('messageAlert');
+        const contactDisplay = document.getElementById('contactDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+
+        // Radio buttons para método
+        document.querySelectorAll('input[name="method"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                selectedMethod = e.target.value;
+            });
+        });
+
+        // Validar formato de email e telefone
+        function isValidContact(contact) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const phoneRegex = /^(\+|00)?[0-9\s\-()]+$/;
+            
+            return emailRegex.test(contact) || phoneRegex.test(contact);
+        }
+
+        // Gerar OTP aleatório (simulação)
+        function generateOtp() {
+            // Em produção, isso seria gerado no servidor e enviado via email/SMS
+            // Para teste, usamos um OTP fixo
+            return VALID_OTP;
+        }
+
+        // Enviar OTP
+        sendOtpBtn.addEventListener('click', async () => {
+            const contact = contactInput.value.trim();
+
+            if (!contact) {
+                showMessage('Por favor, insira um email ou telefone', 'error');
+                return;
+            }
+
+            if (!isValidContact(contact)) {
+                showMessage('Por favor, insira um email ou telefone válido', 'error');
+                return;
+            }
+
+            // Simular envio
+            showMessage('Enviando código...', 'info');
+            sendOtpBtn.disabled = true;
+
+            try {
+                // Simular delay de envio
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                selectedContact = contact;
+                currentOtp = generateOtp();
+                otpExpireTime = Date.now() + (OTP_TIMEOUT * 1000);
+
+                // Mostrar mensagem apropriada baseada no método
+                const methodText = selectedMethod === 'email' ? 'email' : 'SMS';
+                const displayContact = maskContact(contact);
+                
+                showMessage(`Código OTP enviado com sucesso para ${methodText}!`, 'success');
+                contactDisplay.textContent = displayContact;
+
+                // Mudar para estágio 2
+                stage1.style.display = 'none';
+                stage2.classList.add('active');
+
+                // Focar no primeiro input do OTP
+                document.querySelectorAll('.otp-input')[0].focus();
+
+                // Iniciar timer
+                startTimer();
+            } catch (error) {
+                showMessage('Erro ao enviar código. Tente novamente.', 'error');
+            } finally {
+                sendOtpBtn.disabled = false;
+            }
+        });
+
+        // Máscara de contato para exibição
+        function maskContact(contact) {
+            if (contact.includes('@')) {
+                // Email
+                const [name, domain] = contact.split('@');
+                const maskedName = name.substring(0, 2) + '*'.repeat(name.length - 2);
+                return maskedName + '@' + domain;
+            } else {
+                // Telefone
+                const cleaned = contact.replace(/\D/g, '');
+                return cleaned.slice(0, -3).replace(/\d/g, '*') + cleaned.slice(-3);
+            }
+        }
+
+        // Inputs do OTP - navegação automática
+        const otpInputs = document.querySelectorAll('.otp-input');
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                // Apenas números
+                input.value = input.value.replace(/[^0-9]/g, '');
+
+                if (input.value.length === 1) {
+                    // Mover para próximo input
+                    if (index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    } else {
+                        // Último input - tentar verificar
+                        verifyOtpAutomatically();
+                    }
+                } else if (input.value.length === 0 && e.inputType === 'deleteContentBackward') {
+                    // Se deletar voltar ao anterior
+                    if (index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && input.value === '') {
+                    if (index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+                const otpChars = pastedData.replace(/[^0-9]/g, '').split('');
+                
+                otpChars.forEach((char, i) => {
+                    if (index + i < otpInputs.length) {
+                        otpInputs[index + i].value = char;
+                    }
+                });
+
+                if (otpChars.length > 0) {
+                    otpInputs[Math.min(index + otpChars.length - 1, otpInputs.length - 1)].focus();
+                }
+
+                // Verificar se todos os campos estão preenchidos
+                if (getOtpValue().length === 6) {
+                    verifyOtpAutomatically();
+                }
+            });
+        });
+
+        // Obter valor do OTP dos inputs
+        function getOtpValue() {
+            return Array.from(otpInputs).map(input => input.value).join('');
+        }
+
+        // Verificar OTP automaticamente
+        function verifyOtpAutomatically() {
+            if (getOtpValue().length === 6) {
+                verifyOtp();
+            }
+        }
+
+        // Verificar OTP
+        verifyOtpBtn.addEventListener('click', verifyOtp);
+
+        async function verifyOtp() {
+            const enteredOtp = getOtpValue();
+
+            if (enteredOtp.length !== 6) {
+                showMessage('Por favor, insira um código completo', 'error');
+                return;
+            }
+
+            verifyOtpBtn.disabled = true;
+
+            // Simular verificação
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            if (enteredOtp === currentOtp) {
+                showMessage('✓ Código verificado com sucesso!', 'success');
+                
+                // Salvar sessão de verificação usando auth.js
+                otpAuth.createSession(selectedContact, selectedMethod);
+
+                // Redirecionar para a página apropriada
+                setTimeout(() => {
+                    const redirectPage = otpAuth.getRedirectAfterLogin() || 'historico.html';
+                    window.location.href = redirectPage;
+                }, 1500);
+            } else {
+                showMessage('❌ Código incorreto. Tente novamente.', 'error');
+                
+                // Clarear inputs
+                otpInputs.forEach(input => input.value = '');
+                otpInputs[0].focus();
+            }
+
+            verifyOtpBtn.disabled = false;
+        }
+
+        // Reenviar OTP
+        resendOtpBtn.addEventListener('click', async () => {
+            resendOtpBtn.disabled = true;
+            resendOtpBtn.innerHTML = '<span class="loading"></span> Reenviando...';
+
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            currentOtp = generateOtp();
+            otpExpireTime = Date.now() + (OTP_TIMEOUT * 1000);
+
+            showMessage('Novo código enviado com sucesso!', 'success');
+            
+            // Limpar inputs
+            otpInputs.forEach(input => input.value = '');
+            otpInputs[0].focus();
+
+            // Reiniciar timer
+            clearInterval(timerInterval);
+            startTimer();
+
+            resendOtpBtn.disabled = false;
+            resendOtpBtn.textContent = 'Reenviar';
+        });
+
+        // Voltar para estágio 1
+        backToContactBtn.addEventListener('click', () => {
+            stage2.classList.remove('active');
+            stage1.style.display = 'block';
+            messageAlert.style.display = 'none';
+            clearInterval(timerInterval);
+            otpInputs.forEach(input => input.value = '');
+        });
+
+        // Timer do OTP
+        function startTimer() {
+            let timeLeft = OTP_TIMEOUT;
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showMessage('Código expirado. Por favor, peça um novo código.', 'error');
+                    resendOtpBtn.click();
+                    timeLeft = OTP_TIMEOUT;
+                    return;
+                }
+
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                // Mudar cor se faltam 1 minuto
+                if (timeLeft <= 60) {
+                    timerDisplay.style.color = '#e74c3c';
+                }
+            }, 1000);
+        }
+
+        // Mostrar mensagens
+        function showMessage(message, type) {
+            messageAlert.textContent = message;
+            messageAlert.className = 'message ' + type;
+            messageAlert.style.display = 'block';
+
+            if (type !== 'error') {
+                setTimeout(() => {
+                    if (messageAlert.className.includes(type)) {
+                        messageAlert.style.display = 'none';
+                    }
+                }, 3000);
+            }
+        }
+
+        // Enter para enviar
+        contactInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendOtpBtn.click();
+            }
+        });
+
+        // OTP automático ao completar
+        function checkAllOtpFilled() {
+            const allFilled = Array.from(otpInputs).every(input => input.value !== '');
+            if (allFilled) {
+                verifyOtpAutomatically();
+            }
+        }
+
+        otpInputs.forEach(input => {
+            input.addEventListener('input', checkAllOtpFilled);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de Pedidos</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        header {
+            background: #333;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .cart-icon {
+            cursor: pointer;
+            font-size: 24px;
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section h2 {
+            background: #333;
+            color: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .pedido {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #007bff;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .pedido.aceito {
+            border-left-color: #28a745;
+        }
+
+        .pedido.espera {
+            border-left-color: #007bff;
+        }
+        
+        .pedido.cancelado {
+            border-left-color: #dc3545;
+        }
+
+        .status.cancelado {
+            background: #dc3545;
+            color: white;
+        }
+
+        .filtros-pedidos {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .filtros-pedidos h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .filtro-botoes {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-filtro {
+            padding: 8px 16px;
+            border: 2px solid #333;
+            background: white;
+            color: #333;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-filtro:hover {
+            background: #333;
+            color: white;
+        }
+
+        .btn-filtro.active {
+            background: #333;
+            color: white;
+        }
+        
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .pedido-id {
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .status.aceito {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status.espera {
+            background: #ffc107;
+            color: black;
+        }
+        
+        .pedido-detalhes {
+            font-size: 14px;
+            color: #666;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #999;
+        }
+
+        .pedido-detalhes p {
+            margin: 5px 0;
+        }
+
+        /* Cores específicas por status */
+        .pedido.aceito .pedido-detalhes {
+            background: #e8f5e9;
+            border-left-color: #28a745;
+            color: #2d5016;
+        }
+
+        .pedido.aceito .pedido-detalhes strong {
+            color: #1b5e20;
+        }
+
+        .pedido.espera .pedido-detalhes {
+            background: #e3f2fd;
+            border-left-color: #007bff;
+            color: #003d82;
+        }
+
+        .pedido.espera .pedido-detalhes strong {
+            color: #002855;
+        }
+
+        .pedido.cancelado .pedido-detalhes {
+            background: #ffebee;
+            border-left-color: #dc3545;
+            color: #6b1821;
+        }
+
+        .pedido.cancelado .pedido-detalhes strong {
+            color: #5a0f17;
+        }
+
+        .pedido-produtos {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #e9ecef;
+        }
+
+        .pedido-produtos h4 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 16px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+        }
+
+        /* Cores das tabelas por status */
+        .pedido.aceito .pedido-produtos {
+            background: #f1f8f5;
+            border: 1px solid #c8e6c9;
+        }
+
+        .pedido.aceito .pedido-produtos h4 {
+            border-bottom-color: #28a745;
+            color: #1b5e20;
+        }
+
+        .pedido.aceito .produtos-tabela th {
+            background: #28a745;
+        }
+
+        .pedido.aceito .produtos-tabela tr:nth-child(even) {
+            background: #e8f5e9;
+        }
+
+        .pedido.aceito .produtos-tabela tr:hover {
+            background: #c8e6c9;
+        }
+
+        .pedido.espera .pedido-produtos {
+            background: #f5f8fd;
+            border: 1px solid #bbdefb;
+        }
+
+        .pedido.espera .pedido-produtos h4 {
+            border-bottom-color: #007bff;
+            color: #002855;
+        }
+
+        .pedido.espera .produtos-tabela th {
+            background: #007bff;
+        }
+
+        .pedido.espera .produtos-tabela tr:nth-child(even) {
+            background: #e3f2fd;
+        }
+
+        .pedido.espera .produtos-tabela tr:hover {
+            background: #bbdefb;
+        }
+
+        .pedido.cancelado .pedido-produtos {
+            background: #ffe5e8;
+            border: 1px solid #ffccd5;
+        }
+
+        .pedido.cancelado .pedido-produtos h4 {
+            border-bottom-color: #dc3545;
+            color: #5a0f17;
+        }
+
+        .pedido.cancelado .produtos-tabela th {
+            background: #dc3545;
+        }
+
+        .pedido.cancelado .produtos-tabela tr:nth-child(even) {
+            background: #ffebee;
+        }
+
+        .pedido.cancelado .produtos-tabela tr:hover {
+            background: #ffcdd2;
+        }
+
+        .produtos-tabela {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .produtos-tabela th {
+            background: #007bff;
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .produtos-tabela td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .produtos-tabela tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .produtos-tabela tr:hover {
+            background: #e3f2fd;
+        }
+
+        .produto-nome {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .produto-quantidade {
+            text-align: center;
+            font-weight: 600;
+            color: #007bff;
+            background: #e3f2fd;
+            padding: 4px 8px;
+            border-radius: 4px;
+            min-width: 60px;
+            display: inline-block;
+        }
+
+        .produto-preco-unitario {
+            text-align: right;
+            font-weight: 500;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .produto-subtotal {
+            text-align: right;
+            font-weight: 700;
+            color: #28a745;
+            font-size: 15px;
+        }
+
+        .produtos-resumo {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .resumo-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .resumo-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .resumo-valor {
+            font-weight: 700;
+            color: #333;
+            font-size: 16px;
+            margin-top: 2px;
+        }
+
+        .resumo-valor.total {
+            color: #28a745;
+            font-size: 18px;
+        }
+
+        /* Cores do total por status do pedido */
+        .pedido.aceito .resumo-valor.total {
+            color: #28a745;
+        }
+
+        .pedido.espera .resumo-valor.total {
+            color: #007bff;
+        }
+
+        .pedido.cancelado .resumo-valor.total {
+            color: #dc3545;
+        }
+
+        /* Cores dos labels do resumo por status */
+        .pedido.aceito .resumo-label {
+            color: #1b5e20;
+        }
+
+        .pedido.espera .resumo-label {
+            color: #002855;
+        }
+
+        .pedido.cancelado .resumo-label {
+            color: #5a0f17;
+        }
+
+        .pedido-acoes {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-acao {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+
+        .btn-reclamar {
+            background: #ffc107;
+            color: black;
+        }
+
+        .btn-reclamar:hover {
+            background: #e0a800;
+        }
+
+        .btn-detalhes {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-detalhes:hover {
+            background: #545b62;
+        }
+
+        .btn-cancelar {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-cancelar:hover {
+            background: #c82333;
+        }
+
+        /* Cores dos botões de detalhes por status */
+        .pedido.aceito .btn-detalhes {
+            background: #28a745;
+        }
+
+        .pedido.aceito .btn-detalhes:hover {
+            background: #218838;
+        }
+
+        .pedido.espera .btn-detalhes {
+            background: #007bff;
+        }
+
+        .pedido.espera .btn-detalhes:hover {
+            background: #0056b3;
+        }
+
+        .pedido.cancelado .btn-detalhes {
+            background: #dc3545;
+        }
+
+        .pedido.cancelado .btn-detalhes:hover {
+            background: #c82333;
+        }
+
+        /* Estilos do modal de cancelamento */
+        .cancelamento-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .cancelamento-info p {
+            margin: 0 0 10px 0;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .cancelamento-info ul {
+            margin: 10px 0 0 20px;
+            color: #856404;
+        }
+
+        .cancelamento-info li {
+            margin-bottom: 5px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: slideDown 0.3s ease-in-out;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #333;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #333;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background: none;
+            color: #ff4444;
+        }
+
+        .cart-items {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .remove-btn {
+            background: #ff4444;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .remove-btn:hover {
+            background: #cc0000;
+        }
+
+        .cart-summary {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #333;
+        }
+
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #ff4444;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: #28a745;
+            margin-top: 10px;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .checkout-btn:hover {
+            background: #218838;
+        }
+
+        .empty-cart {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-footer button {
+            flex: 1;
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .modal-footer button:hover {
+            background: #555;
+        }
+
+        .detalhes-completos {
+            max-width: 100%;
+        }
+
+        .detalhes-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .detalhes-section h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 16px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .detalhes-section p {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+
+        .historico-lista {
+            list-style: none;
+            padding: 0;
+        }
+
+        .historico-lista li {
+            padding: 5px 0;
+            border-left: 3px solid #007bff;
+            padding-left: 10px;
+            margin-bottom: 5px;
+            background: white;
+        }
+
+        .historico-lista li:before {
+            content: "📅 ";
+            margin-right: 5px;
+        }
+
+        /* Estilos do formulário de reclamação */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .quantity-btn {
+            background: #ddd;
+            color: #333;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            min-width: 30px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: normal !important;
+            cursor: pointer;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: auto !important;
+            margin: 0;
+        }
+        
+        footer {
+            background: #333;
+            color: white;
+            padding: 40px 20px;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-section h3 {
+            color: #ff4444;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .footer-section p {
+            line-height: 1.6;
+            color: #ddd;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 8px;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #ff4444;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-icons a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #444;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            transition: background 0.3s, transform 0.3s;
+        }
+
+        .social-icons a:hover {
+            background: #ff4444;
+            transform: scale(1.1);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            color: #999;
+            font-size: 13px;
+        }
+
+        .footer-bottom a {
+            color: #999;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-bottom a:hover {
+            color: #ff4444;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .footer-section h3 {
+                font-size: 16px;
+            }
+
+            .footer-section p,
+            .footer-section a {
+                font-size: 13px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 18px;
+            }
+
+            .cart-icon {
+                font-size: 20px;
+            }
+
+            .pedido {
+                padding: 12px;
+            }
+
+            .pedido-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 15px;
+                max-height: 90vh;
+            }
+
+            .modal-header h2 {
+                font-size: 18px;
+            }
+
+            .close-modal {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="auth.js"></script>
+    <script>
+        // Verificar autenticação e redirecionar se necessário
+        checkAuthentication(true);
+    </script>
+
+    <header>
+        <h1>🛍️ Histórico de Pedidos</h1>
+        <div style="display: flex; gap: 20px; align-items: center;">
+            <div id="userPanel"></div>
+            <div class="cart-icon" onclick="toggleCart()">
+                🛒
+                <span class="cart-count" id="cartCount">0</span>
+            </div>
+            <button onclick="logout()" style="background: #ff4444; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">Sair</button>
+        </div>
+    </header>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Carrinho de Compras</h2>
+                <button class="close-modal" onclick="toggleCart()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="cart-items" id="modalCartItems">
+                    <div class="empty-cart">Carrinho vazio</div>
+                </div>
+            </div>
+            <div class="cart-summary">
+                <div class="total">Total: Kz <span id="modalTotalPrice">0.00</span></div>
+            </div>
+            <div class="modal-footer">
+                <button class="checkout-btn" onclick="checkout()">Finalizar Compra</button>
+                <button onclick="toggleCart()" style="background: #999;">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Filtros de Pedidos -->
+        <div class="filtros-pedidos">
+            <h3>Filtrar Pedidos:</h3>
+            <div class="filtro-botoes">
+                <button class="btn-filtro active" onclick="filtrarPedidos('todos')">Todos</button>
+                <button class="btn-filtro" onclick="filtrarPedidos('aceito')">Aceitos</button>
+                <button class="btn-filtro" onclick="filtrarPedidos('espera')">Em Espera</button>
+                <button class="btn-filtro" onclick="filtrarPedidos('cancelado')">Cancelados</button>
+            </div>
+        </div>
+
+        <!-- Pedidos Aceites -->
+        <div class="section">
+            <h2>Pedidos Aceites</h2>
+            
+            <div class="pedido aceito">
+                <div class="pedido-header">
+                    <span class="pedido-id">Pedido #001</span>
+                    <span class="status aceito">Aceito</span>
+                </div>
+                <div class="pedido-detalhes">
+                    <div>
+                        <p><strong>Data do Pedido:</strong> 15/01/2024</p>
+                        <p><strong>Data de Entrega Estimada:</strong> 22/01/2024</p>
+                        <p><strong>Status do Pagamento:</strong> Pago</p>
+                        <p><strong>Endereço de Entrega:</strong> Rua das Compras, 123 - Luanda</p>
+                    </div>
+                    <div>
+                        <p><strong>Total de Itens:</strong> 3 unidades</p>
+                        <p><strong>Valor dos Produtos:</strong> Kz 135,00</p>
+                        <p><strong>Frete:</strong> Kz 15,00</p>
+                        <p><strong>Total:</strong> Kz 150,00</p>
+                    </div>
+                </div>
+                <div class="pedido-produtos">
+                    <h4>Produtos do Pedido</h4>
+                    <table class="produtos-tabela">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th style="width: 80px;">Qtd</th>
+                                <th style="width: 100px;">Preço Unit.</th>
+                                <th style="width: 100px;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="produto-nome">Notebook</span></td>
+                                <td><span class="produto-quantidade">1</span></td>
+                                <td><span class="produto-preco-unitario">Kz 2.500,00</span></td>
+                                <td><span class="produto-subtotal">Kz 2.500,00</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="produto-nome">Mouse</span></td>
+                                <td><span class="produto-quantidade">2</span></td>
+                                <td><span class="produto-preco-unitario">Kz 50,00</span></td>
+                                <td><span class="produto-subtotal">Kz 100,00</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="produtos-resumo">
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total Itens</span>
+                            <span class="resumo-valor">3</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Subtotal</span>
+                            <span class="resumo-valor">Kz 2.600,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Frete</span>
+                            <span class="resumo-valor">Kz 15,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total</span>
+                            <span class="resumo-valor total">Kz 2.615,00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pedido-acoes">
+                    <button class="btn-acao btn-detalhes" onclick="verDetalhesPedido('001')">Ver Detalhes Completos</button>
+                </div>
+            </div>
+            
+            <div class="pedido aceito">
+                <div class="pedido-header">
+                    <span class="pedido-id">Pedido #002</span>
+                    <span class="status aceito">Aceito</span>
+                </div>
+                <div class="pedido-detalhes">
+                    <div>
+                        <p><strong>Data do Pedido:</strong> 14/01/2024</p>
+                        <p><strong>Data de Entrega Estimada:</strong> 20/01/2024</p>
+                        <p><strong>Status do Pagamento:</strong> Pago</p>
+                        <p><strong>Endereço de Entrega:</strong> Avenida Central, 456 - Benguela</p>
+                    </div>
+                    <div>
+                        <p><strong>Total de Itens:</strong> 1 unidade</p>
+                        <p><strong>Valor dos Produtos:</strong> Kz 75,00</p>
+                        <p><strong>Frete:</strong> Kz 0,00 (Frete Grátis)</p>
+                        <p><strong>Total:</strong> Kz 75,00</p>
+                    </div>
+                </div>
+                <div class="pedido-produtos">
+                    <h4>Produtos do Pedido</h4>
+                    <table class="produtos-tabela">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th style="width: 80px;">Qtd</th>
+                                <th style="width: 100px;">Preço Unit.</th>
+                                <th style="width: 100px;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="produto-nome">Teclado</span></td>
+                                <td><span class="produto-quantidade">1</span></td>
+                                <td><span class="produto-preco-unitario">Kz 150,00</span></td>
+                                <td><span class="produto-subtotal">Kz 150,00</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="produtos-resumo">
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total Itens</span>
+                            <span class="resumo-valor">1</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Subtotal</span>
+                            <span class="resumo-valor">Kz 150,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Frete</span>
+                            <span class="resumo-valor">Kz 0,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total</span>
+                            <span class="resumo-valor total">Kz 150,00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pedido-acoes">
+                    <button class="btn-acao btn-detalhes" onclick="verDetalhesPedido('002')">Ver Detalhes Completos</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pedidos em Espera -->
+        <div class="section">
+            <h2>Pedidos em Espera</h2>
+            
+            <div class="pedido espera">
+                <div class="pedido-header">
+                    <span class="pedido-id">Pedido #003</span>
+                    <span class="status espera">Em Espera</span>
+                </div>
+                <div class="pedido-detalhes">
+                    <div>
+                        <p><strong>Data do Pedido:</strong> 16/01/2024</p>
+                        <p><strong>Data de Entrega Estimada:</strong> A confirmar</p>
+                        <p><strong>Status do Pagamento:</strong> Aguardando Confirmação</p>
+                        <p><strong>Endereço de Entrega:</strong> Rua do Comércio, 789 - Huambo</p>
+                    </div>
+                    <div>
+                        <p><strong>Total de Itens:</strong> 4 unidades</p>
+                        <p><strong>Valor dos Produtos:</strong> Kz 180,00</p>
+                        <p><strong>Frete:</strong> Kz 20,00</p>
+                        <p><strong>Total:</strong> Kz 200,00</p>
+                    </div>
+                </div>
+                <div class="pedido-produtos">
+                    <h4>Produtos do Pedido</h4>
+                    <table class="produtos-tabela">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th style="width: 80px;">Qtd</th>
+                                <th style="width: 100px;">Preço Unit.</th>
+                                <th style="width: 100px;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="produto-nome">Monitor</span></td>
+                                <td><span class="produto-quantidade">1</span></td>
+                                <td><span class="produto-preco-unitario">Kz 800,00</span></td>
+                                <td><span class="produto-subtotal">Kz 800,00</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="produto-nome">Webcam</span></td>
+                                <td><span class="produto-quantidade">3</span></td>
+                                <td><span class="produto-preco-unitario">Kz 200,00</span></td>
+                                <td><span class="produto-subtotal">Kz 600,00</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="produtos-resumo">
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total Itens</span>
+                            <span class="resumo-valor">4</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Subtotal</span>
+                            <span class="resumo-valor">Kz 1.400,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Frete</span>
+                            <span class="resumo-valor">Kz 20,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total</span>
+                            <span class="resumo-valor total">Kz 1.420,00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pedido-acoes">
+                    <button class="btn-acao btn-cancelar" onclick="abrirModalCancelamento('003')">Cancelar Pedido</button>
+                    <button class="btn-acao btn-reclamar" onclick="abrirModalReclamacao('003')">Fazer Reclamação</button>
+                    <button class="btn-acao btn-detalhes" onclick="verDetalhesPedido('003')">Ver Detalhes Completos</button>
+                </div>
+            </div>
+            
+            <div class="pedido espera">
+                <div class="pedido-header">
+                    <span class="pedido-id">Pedido #004</span>
+                    <span class="status espera">Em Espera</span>
+                </div>
+                <div class="pedido-detalhes">
+                    <div>
+                        <p><strong>Data do Pedido:</strong> 16/01/2024</p>
+                        <p><strong>Data de Entrega Estimada:</strong> A confirmar</p>
+                        <p><strong>Status do Pagamento:</strong> Pendente</p>
+                        <p><strong>Endereço de Entrega:</strong> Praça Central, 321 - Lubango</p>
+                    </div>
+                    <div>
+                        <p><strong>Total de Itens:</strong> 2 unidades</p>
+                        <p><strong>Valor dos Produtos:</strong> Kz 120,00</p>
+                        <p><strong>Frete:</strong> Kz 0,00</p>
+                        <p><strong>Total:</strong> Kz 120,00</p>
+                    </div>
+                </div>
+                <div class="pedido-produtos">
+                    <h4>Produtos do Pedido</h4>
+                    <table class="produtos-tabela">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th style="width: 80px;">Qtd</th>
+                                <th style="width: 100px;">Preço Unit.</th>
+                                <th style="width: 100px;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="produto-nome">Headset</span></td>
+                                <td><span class="produto-quantidade">2</span></td>
+                                <td><span class="produto-preco-unitario">Kz 300,00</span></td>
+                                <td><span class="produto-subtotal">Kz 600,00</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="produtos-resumo">
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total Itens</span>
+                            <span class="resumo-valor">2</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Subtotal</span>
+                            <span class="resumo-valor">Kz 600,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Frete</span>
+                            <span class="resumo-valor">Kz 0,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total</span>
+                            <span class="resumo-valor total">Kz 600,00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pedido-acoes">
+                    <button class="btn-acao btn-cancelar" onclick="abrirModalCancelamento('004')">Cancelar Pedido</button>
+                    <button class="btn-acao btn-reclamar" onclick="abrirModalReclamacao('004')">Fazer Reclamação</button>
+                    <button class="btn-acao btn-detalhes" onclick="verDetalhesPedido('004')">Ver Detalhes Completos</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pedidos Cancelados -->
+        <div class="section" id="pedidos-cancelados">
+            <h2>Pedidos Cancelados</h2>
+            
+            <div class="pedido cancelado">
+                <div class="pedido-header">
+                    <span class="pedido-id">Pedido #005</span>
+                    <span class="status cancelado">Cancelado</span>
+                </div>
+                <div class="pedido-detalhes">
+                    <div>
+                        <p><strong>Data do Pedido:</strong> 10/01/2024</p>
+                        <p><strong>Data do Cancelamento:</strong> 12/01/2024</p>
+                        <p><strong>Motivo do Cancelamento:</strong> Produto fora de estoque</p>
+                        <p><strong>Status do Reembolso:</strong> Processado</p>
+                        <p><strong>Endereço de Entrega:</strong> Rua Nova, 555 - Namibe</p>
+                    </div>
+                    <div>
+                        <p><strong>Total de Itens:</strong> 1 unidade</p>
+                        <p><strong>Valor dos Produtos:</strong> Kz 450,00</p>
+                        <p><strong>Frete:</strong> Kz 0,00</p>
+                        <p><strong>Total Reembolsado:</strong> Kz 450,00</p>
+                    </div>
+                </div>
+                <div class="pedido-produtos">
+                    <h4>Produtos do Pedido</h4>
+                    <table class="produtos-tabela">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th style="width: 80px;">Qtd</th>
+                                <th style="width: 100px;">Preço Unit.</th>
+                                <th style="width: 100px;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="produto-nome">SSD 500GB</span></td>
+                                <td><span class="produto-quantidade">1</span></td>
+                                <td><span class="produto-preco-unitario">Kz 450,00</span></td>
+                                <td><span class="produto-subtotal">Kz 450,00</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="produtos-resumo">
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total Itens</span>
+                            <span class="resumo-valor">1</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Subtotal</span>
+                            <span class="resumo-valor">Kz 450,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Frete</span>
+                            <span class="resumo-valor">Kz 0,00</span>
+                        </div>
+                        <div class="resumo-item">
+                            <span class="resumo-label">Total</span>
+                            <span class="resumo-valor total">Kz 450,00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pedido-acoes">
+                    <button class="btn-acao btn-detalhes" onclick="verDetalhesPedido('005')">Ver Detalhes Completos</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Detalhes do Pedido -->
+    <div class="modal" id="detalhesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalhes Completos do Pedido</h2>
+                <button class="close-modal" onclick="closeDetalhesModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="detalhesModalBody">
+                <!-- conteúdo será preenchido dinamicamente -->
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeDetalhesModal()" style="background: #28a745;">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Reclamação -->
+    <div class="modal" id="reclamacaoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Fazer Reclamação</h2>
+                <button class="close-modal" onclick="closeReclamacaoModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="reclamacaoForm">
+                    <div class="form-group">
+                        <label for="pedidoId">Pedido:</label>
+                        <input type="text" id="pedidoId" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipoReclamacao">Tipo de Reclamação:</label>
+                        <select id="tipoReclamacao" required>
+                            <option value="">Selecione o tipo</option>
+                            <option value="atraso">Atraso na entrega</option>
+                            <option value="produto">Problema com produto</option>
+                            <option value="pagamento">Problema de pagamento</option>
+                            <option value="atendimento">Problema de atendimento</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="assunto">Assunto:</label>
+                        <input type="text" id="assunto" placeholder="Breve descrição do problema" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mensagem">Mensagem Detalhada:</label>
+                        <textarea id="mensagem" rows="5" placeholder="Descreva detalhadamente o seu problema ou reclamação..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="urgente" required>
+                            Confirmo que li e aceito os termos de reclamação
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeReclamacaoModal()" style="background: #999;">Cancelar</button>
+                <button onclick="enviarReclamacao()" style="background: #ffc107; color: black;">Enviar Reclamação</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Cancelamento -->
+    <div class="modal" id="cancelamentoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Cancelar Pedido</h2>
+                <button class="close-modal" onclick="closeCancelamentoModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="cancelamento-info">
+                    <p><strong>Atenção:</strong> O cancelamento do pedido é irreversível.</p>
+                    <p>Antes de prosseguir, considere as seguintes informações:</p>
+                    <ul>
+                        <li>Pedidos pagos terão o valor reembolsado em até 5-10 dias úteis</li>
+                        <li>Produtos já enviados não podem ser cancelados</li>
+                        <li>Após o cancelamento, você poderá fazer um novo pedido</li>
+                    </ul>
+                </div>
+
+                <form id="cancelamentoForm">
+                    <div class="form-group">
+                        <label for="pedidoCancelamentoId">Pedido:</label>
+                        <input type="text" id="pedidoCancelamentoId" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="motivoCancelamento">Motivo do Cancelamento:</label>
+                        <select id="motivoCancelamento" required>
+                            <option value="">Selecione o motivo</option>
+                            <option value="mudanca_plano">Mudança de planos</option>
+                            <option value="produto_errado">Produto errado selecionado</option>
+                            <option value="preco_alto">Preço muito alto</option>
+                            <option value="demora_entrega">Demora na entrega</option>
+                            <option value="pagamento">Problema de pagamento</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="observacaoCancelamento">Observações (opcional):</label>
+                        <textarea id="observacaoCancelamento" rows="3" placeholder="Adicione qualquer informação adicional sobre o cancelamento..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="confirmacaoCancelamento" required>
+                            Confirmo que desejo cancelar este pedido e entendo as consequências
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeCancelamentoModal()" style="background: #999;">Voltar</button>
+                <button onclick="confirmarCancelamento()" style="background: #dc3545; color: white;">Confirmar Cancelamento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Política de Privacidade Modal -->
+    <div class="modal" id="privacyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Política de Privacidade</h2>
+                <button class="close-modal" onclick="closePrivacyModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>1. Coleta de Informações</h3>
+                <p>Coletamos informações pessoais que você voluntariamente nos fornece ao realizar compras, criar uma conta ou entrar em contato conosco. Essas informações podem incluir nome, endereço de email, telefone e endereço para entrega.</p>
+
+                <h3>2. Uso das Informações</h3>
+                <p>As informações coletadas são utilizadas para processar suas compras, enviar atualizações sobre seus pedidos, melhorar nossos serviços e enviar comunicações de marketing (com sua autorização).</p>
+
+                <h3>3. Proteção de Dados</h3>
+                <p>Implementamos medidas de segurança adequadas para proteger suas informações pessoais contra acesso não autorizado, alteração ou destruição.</p>
+
+                <h3>4. Compartilhamento de Informações</h3>
+                <p>Não compartilhamos suas informações pessoais com terceiros, exceto quando necessário para fornecer os serviços solicitados (como transportadoras) ou conforme exigido por lei.</p>
+
+                <h3>5. Cookies</h3>
+                <p>Nossa loja utiliza cookies para melhorar sua experiência de navegação. Você pode gerenciar as preferências de cookies através das configurações do seu navegador.</p>
+
+                <h3>6. Direitos do Usuário</h3>
+                <p>Você tem o direito de acessar, corrigir ou solicitar a exclusão de seus dados pessoais. Para exercer esses direitos, entre em contato conosco através do email: contato@lojavirus.ao</p>
+
+                <h3>7. Alterações na Política</h3>
+                <p>Reservamos o direito de atualizar esta Política de Privacidade a qualquer momento. As alterações serão publicadas nesta página.</p>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closePrivacyModal()" style="background: #28a745;">Entendi e Aceito</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Termos de Uso Modal -->
+    <div class="modal" id="termsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Termos de Uso</h2>
+                <button class="close-modal" onclick="closeTermsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>1. Aceitação dos Termos</h3>
+                <p>Ao acessar e usar esta loja virtual, você concorda em aceitar e estar vinculado pelos termos e condições descritos neste documento.</p>
+
+                <h3>2. Uso Correto do Site</h3>
+                <p>Você concorda em usar este site apenas para fins legais e de maneira que não infrinja os direitos de terceiros ou restrinja seu uso e prazer. Comportamento proibido inclui assédio ou causar angústia ou inconveniente a qualquer pessoa, transmitir declarações obscenas ou ofensivas ou interromper o fluxo normal da conversa dentro de nossa loja.</p>
+
+                <h3>3. Propriedade Intelectual</h3>
+                <p>Todo o conteúdo presente nesta loja, incluindo textos, imagens, logotipos e links, é propriedade intelectual da Loja Virtual ou de seus provedores de conteúdo e é protegido pelas leis de direitos autorais.</p>
+
+                <h3>4. Limitação de Responsabilidade</h3>
+                <p>A Loja Virtual não será responsável por qualquer dano indireto, incidental, especial ou consequente que possa resultar do uso ou da incapacidade de usar os materiais em sua loja, mesmo que avisados da possibilidade de tais danos.</p>
+
+                <h3>5. Compras e Pagamentos</h3>
+                <p>Todos os preços estão sujeitos a alterações sem aviso prévio. Reservamos o direito de recusar ou cancelar qualquer pedido. Os produtos serão entregues conforme especificado durante o processo de compra.</p>
+
+                <h3>6. Devolução e Reembolso</h3>
+                <p>As políticas de devolução e reembolso serão aplicadas conforme a legislação vigente. Consulte seção de atendimento para mais detalhes.</p>
+
+                <h3>7. Modificações dos Termos</h3>
+                <p>Reservamos o direito de modificar estes termos a qualquer momento. É sua responsabilidade revisar periodicamente estes Termos de Uso para estar ciente de qualquer alteração.</p>
+
+                <h3>8. Lei Aplicável</h3>
+                <p>Estes Termos de Uso e qualquer controvérsia decorrente serão regidos pelas leis da República de Angola.</p>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeTermsModal()" style="background: #28a745;">Entendi e Aceito</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Logout -->
+    <div class="modal" id="logoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sair da Conta</h2>
+                <button class="close-modal" onclick="closeLogoutModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; padding: 20px 0;">
+                    <p style="font-size: 16px; color: #333; margin-bottom: 15px;">
+                        Deseja sair do seu histórico de pedidos?
+                    </p>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #FF6B6B;">
+                        <p style="color: #666; font-size: 14px; margin: 0;">
+                            Você será desconectado e precisará fazer login novamente para acessar seu histórico de pedidos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-around;">
+                <button onclick="closeLogoutModal()" style="background: #6c757d; color: white; flex: 0.9;">Cancelar</button>
+                <button onclick="confirmarLogout()" style="background: #FF6B6B; color: white; flex: 0.9;">Sair Agora</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <!-- Sobre a Loja -->
+            <div class="footer-section">
+                <h3><i class="fa-regular fa-circle-question"></i> Sobre a Loja</h3>
+                <p>Bem-vindo à Loja Virtual! Somos uma plataforma de comércio eletrônico dedicada a oferecer produtos de qualidade com os melhores preços do mercado.</p>
+                <p>Nossa missão é proporcionar uma experiência de compra segura, fácil e agradável para todos os nossos clientes.</p>
+            </div>
+
+            <!-- Contatos -->
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-phone-volume"></i> Contatos</h3>
+                <p><strong>Email:</strong></p>
+                <a href="mailto:contato@lojavirus.ao">contato@lojavirus.ao</a>
+                <p style="margin-top: 15px;"><strong>Telefone:</strong></p>
+                <a href="tel:+244999999999">(+244) 999 999 999</a>
+                <p style="margin-top: 15px;"><strong>Endereço:</strong></p>
+                <p>Rua das Compras, 123<br>Luanda - Angola</p>
+            </div>
+
+            <!-- Redes Sociais -->
+            <div class="footer-section">
+                <h3><i class="fa-solid fa-share-nodes"></i> Redes Sociais</h3>
+                <p>Siga-nos nas redes sociais para promoções e novidades:</p>
+                <div class="social-icons">
+                    <a href="https://facebook.com" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://twitter.com" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="https://instagram.com" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="https://tiktok.com" target="_blank" title="TikTok"><i class="fab fa-tiktok"></i></a>
+                    <a href="https://youtube.com" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé -->
+        <div class="footer-bottom">
+            <p>&copy; 2026 Loja Virtual. Todos os direitos reservados. | <a href="#" onclick="openPrivacyModal(); return false;">Política de Privacidade</a> | <a href="#" onclick="openTermsModal(); return false;">Termos de Uso</a></p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleCart() {
+            const cartModal = document.getElementById('cartModal');
+            cartModal.classList.toggle('active');
+        }
+
+        function closePrivacyModal() {
+            document.getElementById('privacyModal').classList.remove('active');
+        }
+
+        function openPrivacyModal() {
+            document.getElementById('privacyModal').classList.add('active');
+        }
+
+        function closeTermsModal() {
+            document.getElementById('termsModal').classList.remove('active');
+        }
+
+        function openTermsModal() {
+            document.getElementById('termsModal').classList.add('active');
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                notificationModal.warning('Seu carrinho está vazio. Adicione produtos antes de finalizar a compra.', 'Carrinho Vazio');
+                return;
+            }
+            window.location.href = 'checkout.html';
+        }
+
+        // Cart functionality with localStorage sync
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+        function addToCart(productId, productName = 'Produto', price = 0) {
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ id: productId, name: productName, price: price, quantity: 1 });
+            }
+            updateCart();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+        }
+
+        function increaseQuantity(productId) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity++;
+                updateCart();
+            }
+        }
+
+        function decreaseQuantity(productId) {
+            const item = cart.find(item => item.id === productId);
+            if (item && item.quantity > 1) {
+                item.quantity--;
+                updateCart();
+            } else if (item && item.quantity === 1) {
+                removeFromCart(productId);
+            }
+        }
+
+        function updateCart() {
+            const modalCartItemsDiv = document.getElementById('modalCartItems');
+            const cartCountSpan = document.getElementById('cartCount');
+            const modalTotalPriceSpan = document.getElementById('modalTotalPrice');
+
+            // Persist to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            if (cart.length === 0) {
+                modalCartItemsDiv.innerHTML = '<div class="empty-cart">Carrinho vazio</div>';
+                cartCountSpan.textContent = '0';
+                modalTotalPriceSpan.textContent = '0.00';
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            const cartHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <strong>${item.name}</strong>
+                        <div>Kz ${item.price.toFixed(2)}</div>
+                        <div class="quantity-controls">
+                            <button class="quantity-btn" onclick="decreaseQuantity(${item.id})">−</button>
+                            <span class="quantity-display">${item.quantity}</span>
+                            <button class="quantity-btn" onclick="increaseQuantity(${item.id})">+</button>
+                        </div>
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${item.id})">Remover</button>
+                </div>
+            `).join('');
+
+            modalCartItemsDiv.innerHTML = cartHTML;
+            cartCountSpan.textContent = itemCount;
+            modalTotalPriceSpan.textContent = total.toFixed(2);
+        }
+
+        window.addEventListener('load', () => {
+            // Sincroniza carrinho do localStorage ao carregar
+            const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart = storedCart;
+            updateCart();
+        });
+
+        // Listen for storage changes from other tabs/windows
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'cart') {
+                cart = JSON.parse(e.newValue) || [];
+                updateCart();
+            }
+        });
+
+        // Sincroniza carrinho quando a aba fica visível (volta de outra aba)
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
+                cart = storedCart;
+                updateCart();
+            }
+        });
+
+        // Sincroniza também quando a janela ganha foco
+        window.addEventListener('focus', () => {
+            const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart = storedCart;
+            updateCart();
+        });
+
+        // Close modals on background click
+        document.getElementById('cartModal').addEventListener('click', (e) => {
+            if (e.target.id === 'cartModal') {
+                toggleCart();
+            }
+        });
+
+        document.getElementById('privacyModal').addEventListener('click', (e) => {
+            if (e.target.id === 'privacyModal') {
+                closePrivacyModal();
+            }
+        });
+
+        document.getElementById('termsModal').addEventListener('click', (e) => {
+            if (e.target.id === 'termsModal') {
+                closeTermsModal();
+            }
+        });
+
+        document.getElementById('detalhesModal').addEventListener('click', (e) => {
+            if (e.target.id === 'detalhesModal') {
+                closeDetalhesModal();
+            }
+        });
+
+        document.getElementById('reclamacaoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'reclamacaoModal') {
+                closeReclamacaoModal();
+            }
+        });
+
+        document.getElementById('cancelamentoModal').addEventListener('click', (e) => {
+            if (e.target.id === 'cancelamentoModal') {
+                closeCancelamentoModal();
+            }
+        });
+
+        // Funções para ações dos pedidos
+        function abrirModalCancelamento(pedidoId) {
+            document.getElementById('pedidoCancelamentoId').value = '#' + pedidoId;
+            document.getElementById('cancelamentoForm').reset();
+            document.getElementById('cancelamentoModal').classList.add('active');
+        }
+
+        function closeCancelamentoModal() {
+            document.getElementById('cancelamentoModal').classList.remove('active');
+        }
+
+        function confirmarCancelamento() {
+            const form = document.getElementById('cancelamentoForm');
+            const pedidoId = document.getElementById('pedidoCancelamentoId').value;
+            const motivo = document.getElementById('motivoCancelamento').value;
+            const observacao = document.getElementById('observacaoCancelamento').value;
+            const confirmacao = document.getElementById('confirmacaoCancelamento').checked;
+
+            if (!motivo || !confirmacao) {
+                notificationModal.warning('Por favor, selecione um motivo e confirme o cancelamento.', 'Informação Incompleta');
+                return;
+            }
+
+            // Simulação de cancelamento
+            notificationModal.show(`Tem certeza que deseja cancelar o pedido ${pedidoId}?\n\nMotivo: ${motivo}\n\nEsta ação não pode ser desfeita.`, 'warning', 'Confirmar Cancelamento', ['Cancelar Pedido', 'Não, Voltar']).then((result) => {
+                if (result === 'Cancelar Pedido') {
+                    notificationModal.success(`Pedido ${pedidoId} cancelado com sucesso!\n\n📧 Você receberá um email de confirmação em breve.\n💰 Se o pedido foi pago, o reembolso será processado em 5-10 dias úteis.\n\nObrigado por sua compreensão.`, 'Cancelamento Confirmado');
+
+                    // Aqui seria feita uma chamada para o backend para cancelar o pedido
+                    // Por enquanto, apenas fechamos o modal
+                    setTimeout(() => {
+                        closeCancelamentoModal();
+                    }, 2000);
+                }
+            });
+
+                // Opcional: recarregar a página ou atualizar a lista de pedidos
+                // location.reload();
+            }
+        
+
+        function abrirModalReclamacao(pedidoId) {
+            document.getElementById('pedidoId').value = '#' + pedidoId;
+            document.getElementById('reclamacaoForm').reset();
+            document.getElementById('reclamacaoModal').classList.add('active');
+        }
+
+        function closeReclamacaoModal() {
+            document.getElementById('reclamacaoModal').classList.remove('active');
+        }
+
+        function enviarReclamacao() {
+            const form = document.getElementById('reclamacaoForm');
+            const pedidoId = document.getElementById('pedidoId').value;
+            const tipo = document.getElementById('tipoReclamacao').value;
+            const assunto = document.getElementById('assunto').value;
+            const mensagem = document.getElementById('mensagem').value;
+            const urgente = document.getElementById('urgente').checked;
+
+            if (!tipo || !assunto || !mensagem || !urgente) {
+                notificationModal.warning('Por favor, preencha todos os campos obrigatórios e aceite os termos.', 'Formulário Incompleto');
+                return;
+            }
+
+            // Simulação de envio
+            notificationModal.success(`Reclamação enviada com sucesso!\n\nPedido: ${pedidoId}\nTipo: ${tipo}\nAssunto: ${assunto}\n\nNossa equipe analisará sua reclamação em até 48 horas e entrará em contato através do email cadastrado.`, 'Reclamação Enviada');
+
+            closeReclamacaoModal();
+        }
+
+        function verDetalhesPedido(pedidoId) {
+            const detalhes = {
+                '001': {
+                    cliente: 'João Silva',
+                    email: 'joao.silva@email.com',
+                    telefone: '+244 999 123 456',
+                    metodoPagamento: 'Cartão de Crédito',
+                    rastreamento: 'ANG123456789',
+                    observacoes: 'Cliente solicitou entrega no período da manhã',
+                    historico: ['Pedido realizado - 15/01/2024', 'Pagamento confirmado - 15/01/2024', 'Pedido aprovado - 16/01/2024', 'Em preparação - 17/01/2024']
+                },
+                '002': {
+                    cliente: 'Maria Santos',
+                    email: 'maria.santos@email.com',
+                    telefone: '+244 999 654 321',
+                    metodoPagamento: 'Transferência Bancária',
+                    rastreamento: 'ANG987654321',
+                    observacoes: 'Cliente optou por frete grátis',
+                    historico: ['Pedido realizado - 14/01/2024', 'Pagamento confirmado - 14/01/2024', 'Pedido aprovado - 15/01/2024']
+                },
+                '003': {
+                    cliente: 'Pedro Oliveira',
+                    email: 'pedro.oliveira@email.com',
+                    telefone: '+244 999 789 012',
+                    metodoPagamento: 'PayPal',
+                    rastreamento: 'Não disponível',
+                    observacoes: 'Aguardando confirmação de pagamento PayPal',
+                    historico: ['Pedido realizado - 16/01/2024', 'Aguardando confirmação de pagamento - 16/01/2024']
+                },
+                '004': {
+                    cliente: 'Ana Costa',
+                    email: 'ana.costa@email.com',
+                    telefone: '+244 999 345 678',
+                    metodoPagamento: 'Dinheiro na Entrega',
+                    rastreamento: 'Não disponível',
+                    observacoes: 'Pagamento na entrega - preparar troco para Kz 200,00',
+                    historico: ['Pedido realizado - 16/01/2024', 'Aguardando processamento - 16/01/2024']
+                },
+                '005': {
+                    cliente: 'Carlos Mendes',
+                    email: 'carlos.mendes@email.com',
+                    telefone: '+244 999 567 890',
+                    metodoPagamento: 'Cartão de Crédito',
+                    rastreamento: 'Cancelado',
+                    observacoes: 'Cancelamento solicitado pelo cliente devido a mudança de planos',
+                    historico: ['Pedido realizado - 10/01/2024', 'Produto fora de estoque - 11/01/2024', 'Cancelamento solicitado - 12/01/2024', 'Reembolso processado - 13/01/2024']
+                }
+            };
+
+            const pedido = detalhes[pedidoId];
+            if (pedido) {
+                const modalBody = document.getElementById('detalhesModalBody');
+                modalBody.innerHTML = `
+                    <div class="detalhes-completos">
+                        <div class="detalhes-section">
+                            <h3>Informações do Cliente</h3>
+                            <p><strong>Nome:</strong> ${pedido.cliente}</p>
+                            <p><strong>Email:</strong> ${pedido.email}</p>
+                            <p><strong>Telefone:</strong> ${pedido.telefone}</p>
+                        </div>
+
+                        <div class="detalhes-section">
+                            <h3>Informações do Pagamento</h3>
+                            <p><strong>Método de Pagamento:</strong> ${pedido.metodoPagamento}</p>
+                        </div>
+
+                        <div class="detalhes-section">
+                            <h3>Informações de Entrega</h3>
+                            <p><strong>Código de Rastreamento:</strong> ${pedido.rastreamento}</p>
+                        </div>
+
+                        <div class="detalhes-section">
+                            <h3>Observações</h3>
+                            <p>${pedido.observacoes}</p>
+                        </div>
+
+                        <div class="detalhes-section">
+                            <h3>Histórico do Pedido</h3>
+                            <ul class="historico-lista">
+                                ${pedido.historico.map(item => `<li>${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('detalhesModal').classList.add('active');
+            }
+        }
+
+        function closeDetalhesModal() {
+            document.getElementById('detalhesModal').classList.remove('active');
+        }
+
+        // Função para filtrar pedidos
+        function filtrarPedidos(filtro) {
+            // Remove classe active de todos os botões
+            document.querySelectorAll('.btn-filtro').forEach(btn => btn.classList.remove('active'));
+            
+            // Adiciona classe active ao botão clicado
+            event.target.classList.add('active');
+
+            // Seleciona todas as seções de pedidos
+            const secoes = document.querySelectorAll('.section');
+            
+            if (filtro === 'todos') {
+                // Mostra todas as seções
+                secoes.forEach(secao => secao.style.display = 'block');
+            } else {
+                // Esconde todas as seções primeiro
+                secoes.forEach(secao => secao.style.display = 'none');
+                
+                // Mostra apenas a seção correspondente ao filtro
+                if (filtro === 'aceito') {
+                    // Primeira seção (Pedidos Aceites)
+                    secoes[0].style.display = 'block';
+                } else if (filtro === 'espera') {
+                    // Segunda seção (Pedidos em Espera)
+                    secoes[1].style.display = 'block';
+                } else if (filtro === 'cancelado') {
+                    // Terceira seção (Pedidos Cancelados)
+                    secoes[2].style.display = 'block';
+                }
+            }
+        }
+
+        // Função de logout
+        function logout() {
+            const logoutModal = document.getElementById('logoutModal');
+            logoutModal.classList.add('active');
+        }
+
+        // Fechar modal de logout
+        function closeLogoutModal() {
+            const logoutModal = document.getElementById('logoutModal');
+            logoutModal.classList.remove('active');
+        }
+
+        // Confirmar logout
+        function confirmarLogout() {
+            // Limpar sessão usando auth.js
+            otpAuth.clearSession();
+            // Redirecionar para login
+            window.location.href = 'login-otp.html';
+        }
+
+        // Inicializar painel de usuário quando a página carrega
+        window.addEventListener('load', function() {
+            createUserPanel('userPanel');
+            
+            // Fechar modal de logout ao clicar fora
+            const logoutModal = document.getElementById('logoutModal');
+            logoutModal.addEventListener('click', function(event) {
+                if (event.target === logoutModal) {
+                    closeLogoutModal();
+                }
+            });
+        });
+    </script>

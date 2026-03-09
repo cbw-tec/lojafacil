@@ -240,6 +240,7 @@
             color: #721c24;
         }
     </style>
+    <script src="auth.js"></script>
 </head>
 <body>
     <div class="container">
@@ -424,9 +425,11 @@
                 messageEl.style.display = 'block';
                 
                 setTimeout(() => {
-                    alert('Pedido confirmado com sucesso!');
-                    document.getElementById('otpModal').classList.remove('active');
-                    // Aqui iria a lógica para finalizar o pedido (enviar para backend, etc)
+                    notificationModal.success('Pedido confirmado com sucesso! Você será redirecionado em breve.', 'Pedido Confirmado');
+                    setTimeout(() => {
+                        document.getElementById('otpModal').classList.remove('active');
+                        // Aqui iria a lógica para finalizar o pedido (enviar para backend, etc)
+                    }, 2000);
                 }, 1500);
             } else {
                 messageEl.textContent = '✗ Código incorreto. Tente novamente.';
