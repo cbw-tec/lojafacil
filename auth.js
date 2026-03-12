@@ -64,6 +64,7 @@ class OTPAuth {
     clearSession() {
         try {
             localStorage.removeItem(this.SESSION_KEY);
+            // Não remover o perfil automaticamente para manter o preenchimento futuro, mas pode ser ativado se desejado
             return true;
         } catch (error) {
             console.error('Erro ao limpar sessão:', error);
@@ -87,6 +88,47 @@ class OTPAuth {
     getMethod() {
         const session = this.getSession();
         return session ? session.method : null;
+    }
+
+    /**
+     * Definir perfil do usuário
+     * @param {Object} profile
+     */
+    setUserProfile(profile) {
+        try {
+            localStorage.setItem('userProfile', JSON.stringify(profile));
+            return true;
+        } catch (error) {
+            console.error('Erro ao salvar perfil do usuário:', error);
+            return false;
+        }
+    }
+
+    /**
+     * Obter perfil do usuário
+     * @returns {Object|null}
+     */
+    getUserProfile() {
+        try {
+            const profileData = localStorage.getItem('userProfile');
+            return profileData ? JSON.parse(profileData) : null;
+        } catch (error) {
+            console.error('Erro ao obter perfil do usuário:', error);
+            return null;
+        }
+    }
+
+    /**
+     * Limpar perfil do usuário
+     */
+    clearUserProfile() {
+        try {
+            localStorage.removeItem('userProfile');
+            return true;
+        } catch (error) {
+            console.error('Erro ao limpar perfil do usuário:', error);
+            return false;
+        }
     }
 
     /**

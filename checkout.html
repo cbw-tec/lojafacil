@@ -252,7 +252,7 @@
                     <h2>Endereço de Entrega</h2>
                     <div class="form-group">
                         <label>Nome Completo</label>
-                        <input type="text" placeholder="João Silva">
+                        <input id="nomeCompleto" type="text" placeholder="João Silva">
                     </div>
                     <div class="form-row">
                         <div class="form-group">
@@ -285,6 +285,30 @@
                             </select>
                         </div>
                     </div>
+                    <div class="form-row" style="margin-top: 10px;">
+                        <div class="form-group">
+                            <label>Cidade</label>
+                            <input id="cidade" type="text" placeholder="Luanda">
+                        </div>
+                        <div class="form-group">
+                            <label>Bairro</label>
+                            <input id="bairro" type="text" placeholder="Talatona">
+                        </div>
+                    </div>
+                    <div class="form-row" style="margin-top: 10px;">
+                        <div class="form-group">
+                            <label>Rua</label>
+                            <input id="rua" type="text" placeholder="Av. Deolinda Rodrigues">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefone</label>
+                            <input id="telefone" type="tel" placeholder="+244 999 123 456">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 10px;">
+                        <label>Email</label>
+                        <input id="email" type="email" placeholder="usuario@exemplo.com">
+                    </div>
                     <div style="margin-top: 10px; padding: 10px; background: #f0f8ff; border-radius: 4px; border-left: 4px solid #007bff;">
                         <small style="color: #007bff; font-weight: 500;">
                             💰 O frete será calculado automaticamente baseado na sua localização selecionada.
@@ -315,50 +339,19 @@
                             </div>
                         </details>
                     </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Cidade</label>
-                            <input type="text" placeholder="Lubango">
-                        </div>
-                        <div class="form-group">
-                            <label>Bairro</label>
-                            <input type="text" placeholder="Lucrécia">
-                        </div>
-                    </div>
-                        <div class="form-group">
-                            <label>Rua</label>
-                            <input type="text" placeholder="Rua">
-                        </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Telefone</label>
-                            <input type="text" placeholder="923456789">
-                        </div>
-                        <div class="form-group">
-                            <label>Email</label>
-                            <input type="email" placeholder="joao@email.com">
-                        </div>
-                    </div>
                 </div>
             </div>
 
             <div class="order-summary">
                 <h2>Resumo do Pedido</h2>
-                <div class="summary-item">
-                    <span>Produto 1</span>
-                    <span>Kz 99,90</span>
-                </div>
-                <div class="summary-item">
-                    <span>Produto 2</span>
-                    <span>Kz 149,90</span>
-                </div>
+                <div class="order-items" id="orderItems"></div>
                 <div class="summary-item" id="freteItem">
                     <span>Frete</span>
                     <span id="fretePrice">Kz 0,00</span>
                 </div>
                 <div class="summary-total">
                     <span>Total:</span>
-                    <span id="totalPrice">Kz 264,80</span>
+                    <span id="totalPrice">Kz 0,00</span>
                 </div>
 
                 <div style="margin-top: 20px; font-size: 12px; color: #777;">
@@ -420,6 +413,8 @@
             const messageEl = document.getElementById('otpMessage');
             
             if (enteredOTP === generatedOTP) {
+                saveProfileFromCheckout();
+
                 messageEl.textContent = '✓ Código confirmado! Processando pedido...';
                 messageEl.className = 'otp-message success';
                 messageEl.style.display = 'block';
@@ -446,6 +441,49 @@
             document.getElementById('otpMessage').style.display = 'none';
         }
 
+        // Preencher dados de checkout a partir do perfil do usuário
+        function fillCheckoutFromProfile() {
+            if (!otpAuth.isAuthenticated()) {
+                // Não preencher automatico se usuário não estiver logado
+                return;
+            }
+
+            const profile = otpAuth.getUserProfile();
+            if (!profile) return;
+
+            if (profile.nomeCompleto) document.getElementById('nomeCompleto').value = profile.nomeCompleto;
+            if (profile.provincia) {
+                document.getElementById('provincia').value = profile.provincia;
+                updateMunicipios();
+            }
+            if (profile.municipio) {
+                const municipioSelect = document.getElementById('municipio');
+                const normalizedMunicipio = profile.municipio.toLowerCase().replace(/\s+/g, '-');
+                municipioSelect.value = normalizedMunicipio;
+            }
+            if (profile.cidade) document.getElementById('cidade').value = profile.cidade;
+            if (profile.bairro) document.getElementById('bairro').value = profile.bairro;
+            if (profile.rua) document.getElementById('rua').value = profile.rua;
+            if (profile.telefone) document.getElementById('telefone').value = profile.telefone;
+            if (profile.email) document.getElementById('email').value = profile.email;
+
+            updateFrete();
+        }
+
+        function saveProfileFromCheckout() {
+            const profile = {
+                nomeCompleto: document.getElementById('nomeCompleto').value.trim(),
+                provincia: document.getElementById('provincia').value,
+                municipio: document.getElementById('municipio').value,
+                cidade: document.getElementById('cidade').value.trim(),
+                bairro: document.getElementById('bairro').value.trim(),
+                rua: document.getElementById('rua').value.trim(),
+                telefone: document.getElementById('telefone').value.trim(),
+                email: document.getElementById('email').value.trim()
+            };
+            otpAuth.setUserProfile(profile);
+        }
+
         // Allow Enter key to submit OTP
         document.addEventListener('DOMContentLoaded', function() {
             const otpInput = document.getElementById('otpInput');
@@ -458,6 +496,9 @@
             // Adicionar event listener para o select de município
             const municipioSelect = document.getElementById('municipio');
             municipioSelect.addEventListener('change', updateFrete);
+
+            // Preencher dados do perfil
+            fillCheckoutFromProfile();
         });
 
         // Dados das províncias e municípios de Angola com preços de frete

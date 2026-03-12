@@ -61,15 +61,147 @@
         .section {
             margin-bottom: 40px;
         }
-        
-        .section h2 {
-            background: #333;
-            color: white;
-            padding: 15px;
-            margin-bottom: 20px;
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
             border-radius: 5px;
+            background: #343a40;
+            color: #fff;
+            cursor: pointer;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+            transition: background 0.3s ease;
         }
-        
+
+        .section-header:hover {
+            background: #2a2f33;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .section-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-count-badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 999px;
+            min-width: 24px;
+            text-align: center;
+            color: white;
+        }
+
+        .order-count-badge.aceito {
+            background: #28a745;
+        }
+
+        .order-count-badge.espera {
+            background: #007bff;
+        }
+
+        .order-count-badge.cancelado {
+            background: #dc3545;
+        }
+
+        .collapse-icon {
+            transition: transform 0.2s ease;
+            color: #fff;
+        }
+
+        .section.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section.collapsed .pedido {
+            display: none;
+        }
+
+        .user-profile-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            background: #ffffff;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+            margin-bottom: 10px;
+        }
+
+        .user-profile-form .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .user-profile-form .profile-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+        }
+
+        .user-profile-form .profile-input {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 8px 10px;
+            font-size: 14px;
+            color: #333;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .user-profile-form .profile-input:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+            outline: none;
+        }
+
+        .user-profile-form .profile-buttons {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .user-profile-form .btn-save-profile,
+        .user-profile-form .btn-cancel-profile {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+
+        .user-profile-form .btn-save-profile {
+            background: #28a745;
+            color: white;
+        }
+
+        .user-profile-form .btn-save-profile:hover {
+            background: #218838;
+        }
+
+        .user-profile-form .btn-cancel-profile {
+            background: #6c757d;
+            color: white;
+        }
+
+        .user-profile-form .btn-cancel-profile:hover {
+            background: #5a6268;
+        }
+
         .pedido {
             background: white;
             padding: 15px;
@@ -964,6 +1096,12 @@
         </div>
     </header>
 
+    <section class="user-profile-section" style="background: #f8f9fa; border: 1px solid #ddd; margin: 20px auto; max-width: 1200px; border-radius: 8px; padding: 16px;">
+        <h2 style="font-size: 18px; color: #333; margin-bottom: 12px;">Perfil do Usuário</h2>
+        <div id="userProfileContent"></div>
+        <button id="editProfileButton" style="margin-top: 12px; display: none; padding: 8px 12px; border: none; border-radius: 5px; background: #007bff; color: white; cursor: pointer;">Editar Perfil</button>
+    </section>
+
     <!-- Cart Modal -->
     <div class="modal" id="cartModal">
         <div class="modal-content">
@@ -999,8 +1137,14 @@
         </div>
 
         <!-- Pedidos Aceites -->
-        <div class="section">
-            <h2>Pedidos Aceites</h2>
+        <div class="section collapsed" data-status="aceito">
+            <div class="section-header">
+                <h2>Pedidos Aceites</h2>
+                <div class="section-controls">
+                    <span class="order-count-badge aceito">0</span>
+                    <i class="collapse-icon fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+            </div>
             
             <div class="pedido aceito">
                 <div class="pedido-header">
@@ -1136,8 +1280,14 @@
         </div>
         
         <!-- Pedidos em Espera -->
-        <div class="section">
-            <h2>Pedidos em Espera</h2>
+        <div class="section collapsed" data-status="espera">
+            <div class="section-header">
+                <h2>Pedidos em Espera</h2>
+                <div class="section-controls">
+                    <span class="order-count-badge espera">0</span>
+                    <i class="collapse-icon fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+            </div>
             
             <div class="pedido espera">
                 <div class="pedido-header">
@@ -1277,8 +1427,14 @@
         </div>
         
         <!-- Pedidos Cancelados -->
-        <div class="section" id="pedidos-cancelados">
-            <h2>Pedidos Cancelados</h2>
+        <div class="section collapsed" id="pedidos-cancelados" data-status="cancelado">
+            <div class="section-header">
+                <h2>Pedidos Cancelados</h2>
+                <div class="section-controls">
+                    <span class="order-count-badge cancelado">0</span>
+                    <i class="collapse-icon fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+            </div>
             
             <div class="pedido cancelado">
                 <div class="pedido-header">
@@ -1944,37 +2100,261 @@
             document.getElementById('detalhesModal').classList.remove('active');
         }
 
+        const municipiosPorProvincia = {
+            'bengo': ['Ambriz', 'Bula Atumba', 'Dande', 'Dembos', 'Nambuangongo', 'Pango Aluquém', 'Quicama'],
+            'benguela': ['Balombo', 'Baía Farta', 'Benguela', 'Bocoio', 'Caimbambo', 'Catumbela', 'Chongorói', 'Cubal', 'Ganda', 'Lobito'],
+            'bie': ['Andulo', 'Camacupa', 'Catabola', 'Chinguar', 'Chitembo', 'Cuemba', 'Cunhinga', 'Kuito', 'Nharea'],
+            'cabinda': ['Belize', 'Buco-Zau', 'Cabinda', 'Cacongo'],
+            'cuanza-norte': ['Ambaca', 'Banga', 'Bolongongo', 'Cambambe', 'Cazengo', 'Golungo Alto', 'Gonguembo', 'Lucala', 'Quiculungo', 'Samba Cajú'],
+            'cuanza-sul': ['Amboim', 'Cassongue', 'Cela', 'Conda', 'Ebo', 'Libolo', 'Mussende', 'Porto Amboim', 'Quibala', 'Quilenda', 'Seles', 'Sumbe'],
+            'cunene': ['Cahama', 'Cuanhama', 'Curoca', 'Cuvelai', 'Namacunde', 'Ombadja'],
+            'huambo': ['Bailundo', 'Cachiungo', 'Caála', 'Ecunha', 'Huambo', 'Londuimbali', 'Longonjo', 'Mungo', 'Tchicala-Tcholoanga', 'Tchindjenje', 'Ucuma'],
+            'huila': ['Caconda', 'Cacula', 'Caluquembe', 'Chiange', 'Chibia', 'Chicomba', 'Chipindo', 'Cuvango', 'Humpata', 'Jamba', 'Lubango', 'Matala', 'Quilengues', 'Quipungo'],
+            'luanda': ['Belas', 'Cacuaco', 'Cazenga', 'Ícolo e Bengo', 'Luanda', 'Quilamba Quiaxi', 'Quissama', 'Talatona', 'Viana'],
+            'lunda-norte': ['Cambulo', 'Capenda-Camulemba', 'Caungula', 'Chitato', 'Cuango', 'Cuílo', 'Lóvua', 'Lubalo', 'Lucapa', 'Xá-Muteba'],
+            'lunda-sul': ['Cacolo', 'Dala', 'Muconda', 'Saurimo'],
+            'malanje': ['Cacuso', 'Calandula', 'Cambundi-Catembo', 'Cangandala', 'Caombo', 'Cuaba Nzoji', 'Cunda-Dia-Baze', 'Luquembo', 'Malanje', 'Marimba', 'Massango', 'Mucari', 'Quela', 'Quirima'],
+            'moxico': ['Alto Zambeze', 'Bundas', 'Cameia', 'Luau', 'Luacano', 'Luchazes', 'Moxico'],
+            'namibe': ['Bibala', 'Camucuio', 'Moçâmedes', 'Tômbua', 'Virei'],
+            'uige': ['Alto Cauale', 'Ambuíla', 'Bembe', 'Buengas', 'Bungo', 'Damba', 'Milunga', 'Mucaba', 'Negage', 'Puri', 'Quimbele', 'Quitexe', 'Sanza Pombo', 'Songo', 'Uíge', 'Zombo'],
+            'zaire': ['Cuimba', "M'Banza Kongo", 'Nóqui', "N'Zeto", 'Soyo', 'Tomboco']
+        };
+
+        function updateMunicipiosProfile() {
+            const provinciaSelect = document.getElementById('profileProvincia');
+            const municipioSelect = document.getElementById('profileMunicipio');
+            if (!provinciaSelect || !municipioSelect) return;
+
+            const selected = provinciaSelect.value;
+            municipioSelect.innerHTML = '<option value="">Selecione um município</option>';
+
+            if (selected && municipiosPorProvincia[selected]) {
+                municipiosPorProvincia[selected].forEach(mun => {
+                    const option = document.createElement('option');
+                    option.value = mun;
+                    option.textContent = mun;
+                    municipioSelect.appendChild(option);
+                });
+                municipioSelect.disabled = false;
+
+                const profile = otpAuth.getUserProfile();
+                if (profile && profile.municipio) {
+                    municipioSelect.value = profile.municipio;
+                }
+            } else {
+                municipioSelect.disabled = true;
+            }
+        }
+
+        function getUserProfile() {
+            let profile = otpAuth.getUserProfile();
+            if (profile && typeof profile === 'object') {
+                return profile;
+            }
+
+            const session = otpAuth.getSession();
+            if (session && session.contact) {
+                const isEmail = session.contact.includes('@');
+                profile = {
+                    nomeCompleto: '',
+                    provincia: '',
+                    municipio: '',
+                    cidade: '',
+                    bairro: '',
+                    rua: '',
+                    telefone: isEmail ? '' : session.contact,
+                    email: isEmail ? session.contact : ''
+                };
+                otpAuth.setUserProfile(profile);
+                return profile;
+            }
+
+            return null;
+        }
+
+        function renderUserProfile() {
+            const profile = getUserProfile();
+            const container = document.getElementById('userProfileContent');
+            const editBtn = document.getElementById('editProfileButton');
+
+            if (!container) return;
+
+            if (!profile) {
+                container.innerHTML = '<p style="color: #666;">Nenhum perfil de usuário encontrado. Faça login com OTP para começar.</p>';
+                if (editBtn) editBtn.style.display = 'none';
+                return;
+            }
+
+            container.innerHTML = `
+                <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; max-width: 100%;">
+                    <div><strong>Nome Completo:</strong> ${profile.nomeCompleto || '<span style="color:#777;">Não definido</span>'}</div>
+                    <div><strong>Provincia:</strong> ${profile.provincia || '<span style="color:#777;">Não definido</span>'}</div>
+                    <div><strong>Município:</strong> ${profile.municipio || '<span style="color:#777;">Não definido</span>'}</div>
+                    <div><strong>Cidade:</strong> ${profile.cidade || '<span style="color:#777;">Não definido</span>'}</div>
+                    <div><strong>Bairro:</strong> ${profile.bairro || '<span style="color:#777;">Não definido</span>'}</div>
+                    <div><strong>Rua:</strong> ${profile.rua || '<span style="color:#777;">Não definido</span>'}</div>
+                    <div><strong>Telefone:</strong> ${profile.telefone || '<span style="color:#777;">Não definido</span>'}</div>
+                    <div><strong>Email:</strong> ${profile.email || '<span style="color:#777;">Não definido</span>'}</div>
+                </div>
+            `;
+
+            if (editBtn) {
+                editBtn.style.display = 'inline-block';
+                editBtn.onclick = showUserProfileEditor;
+            }
+        }
+
+        function showUserProfileEditor() {
+            const profile = getUserProfile();
+            const container = document.getElementById('userProfileContent');
+            const editBtn = document.getElementById('editProfileButton');
+
+            if (!container) return;
+
+            container.innerHTML = `
+                <form id="userProfileForm" class="user-profile-form">
+                    <div class="profile-field"><label class="profile-label">Nome Completo</label><input id="profileNomeCompleto" class="profile-input" type="text" value="${profile.nomeCompleto || ''}" /></div>
+                    <div class="profile-field"><label class="profile-label">Província</label>
+                        <select id="profileProvincia" class="profile-input" onchange="updateMunicipiosProfile()">
+                            <option value="">Selecione uma província</option>
+                            <option value="bengo" ${profile.provincia === 'bengo' ? 'selected' : ''}>Bengo</option>
+                            <option value="benguela" ${profile.provincia === 'benguela' ? 'selected' : ''}>Benguela</option>
+                            <option value="bie" ${profile.provincia === 'bie' ? 'selected' : ''}>Bié</option>
+                            <option value="cabinda" ${profile.provincia === 'cabinda' ? 'selected' : ''}>Cabinda</option>
+                            <option value="cuanza-norte" ${profile.provincia === 'cuanza-norte' ? 'selected' : ''}>Cuanza Norte</option>
+                            <option value="cuanza-sul" ${profile.provincia === 'cuanza-sul' ? 'selected' : ''}>Cuanza Sul</option>
+                            <option value="cunene" ${profile.provincia === 'cunene' ? 'selected' : ''}>Cunene</option>
+                            <option value="huambo" ${profile.provincia === 'huambo' ? 'selected' : ''}>Huambo</option>
+                            <option value="huila" ${profile.provincia === 'huila' ? 'selected' : ''}>Huíla</option>
+                            <option value="luanda" ${profile.provincia === 'luanda' ? 'selected' : ''}>Luanda</option>
+                            <option value="lunda-norte" ${profile.provincia === 'lunda-norte' ? 'selected' : ''}>Lunda Norte</option>
+                            <option value="lunda-sul" ${profile.provincia === 'lunda-sul' ? 'selected' : ''}>Lunda Sul</option>
+                            <option value="malanje" ${profile.provincia === 'malanje' ? 'selected' : ''}>Malanje</option>
+                            <option value="moxico" ${profile.provincia === 'moxico' ? 'selected' : ''}>Moxico</option>
+                            <option value="namibe" ${profile.provincia === 'namibe' ? 'selected' : ''}>Namibe</option>
+                            <option value="uige" ${profile.provincia === 'uige' ? 'selected' : ''}>Uíge</option>
+                            <option value="zaire" ${profile.provincia === 'zaire' ? 'selected' : ''}>Zaire</option>
+                        </select>
+                    </div>
+                    <div class="profile-field"><label class="profile-label">Município</label>
+                        <select id="profileMunicipio" class="profile-input" ${profile.municipio ? '' : 'disabled'}>
+                            <option value="">Selecione um município</option>
+                        </select>
+                    </div>
+                    <div class="profile-field"><label class="profile-label">Cidade</label><input id="profileCidade" class="profile-input" type="text" value="${profile.cidade || ''}" /></div>
+                    <div class="profile-field"><label class="profile-label">Bairro</label><input id="profileBairro" class="profile-input" type="text" value="${profile.bairro || ''}" /></div>
+                    <div class="profile-field"><label class="profile-label">Rua</label><input id="profileRua" class="profile-input" type="text" value="${profile.rua || ''}" /></div>
+                    <div class="profile-field"><label class="profile-label">Telefone</label><input id="profileTelefone" class="profile-input" type="text" value="${profile.telefone || ''}" /></div>
+                    <div class="profile-field"><label class="profile-label">Email</label><input id="profileEmail" class="profile-input" type="email" value="${profile.email || ''}" /></div>
+                    <div class="profile-buttons">
+                        <button type="button" onclick="saveUserProfile()" class="btn-save-profile">Salvar</button>
+                        <button type="button" onclick="renderUserProfile()" class="btn-cancel-profile">Cancelar</button>
+                    </div>
+                </form>
+            `;
+
+            if (editBtn) {
+                editBtn.style.display = 'none';
+            }
+
+            // Preencher municípios de acordo com a província selecionada
+            updateMunicipiosProfile();
+        }
+
+        function saveUserProfile() {
+            const profile = {
+                nomeCompleto: document.getElementById('profileNomeCompleto')?.value || '',
+                provincia: document.getElementById('profileProvincia')?.value || '',
+                municipio: document.getElementById('profileMunicipio')?.value || '',
+                cidade: document.getElementById('profileCidade')?.value || '',
+                bairro: document.getElementById('profileBairro')?.value || '',
+                rua: document.getElementById('profileRua')?.value || '',
+                telefone: document.getElementById('profileTelefone')?.value || '',
+                email: document.getElementById('profileEmail')?.value || ''
+            };
+
+            otpAuth.setUserProfile(profile);
+            renderUserProfile();
+            notificationModal.success('Perfil atualizado com sucesso!', 'Perfil Atualizado');
+        }
+
         // Função para filtrar pedidos
         function filtrarPedidos(filtro) {
             // Remove classe active de todos os botões
             document.querySelectorAll('.btn-filtro').forEach(btn => btn.classList.remove('active'));
-            
+
             // Adiciona classe active ao botão clicado
-            event.target.classList.add('active');
+            document.querySelectorAll('.btn-filtro').forEach(btn => {
+                if (btn.textContent.toLowerCase().includes(filtro === 'todos' ? '' : filtro)) {
+                    btn.classList.add('active');
+                }
+            });
 
             // Seleciona todas as seções de pedidos
             const secoes = document.querySelectorAll('.section');
-            
+
             if (filtro === 'todos') {
                 // Mostra todas as seções
                 secoes.forEach(secao => secao.style.display = 'block');
             } else {
                 // Esconde todas as seções primeiro
                 secoes.forEach(secao => secao.style.display = 'none');
-                
+
                 // Mostra apenas a seção correspondente ao filtro
                 if (filtro === 'aceito') {
-                    // Primeira seção (Pedidos Aceites)
                     secoes[0].style.display = 'block';
                 } else if (filtro === 'espera') {
-                    // Segunda seção (Pedidos em Espera)
                     secoes[1].style.display = 'block';
                 } else if (filtro === 'cancelado') {
-                    // Terceira seção (Pedidos Cancelados)
                     secoes[2].style.display = 'block';
                 }
             }
         }
+
+        // Collapsible sections e contagem de pedidos
+        function updateSectionCounts() {
+            document.querySelectorAll('.section').forEach(section => {
+                const count = section.querySelectorAll('.pedido').length;
+                const badge = section.querySelector('.order-count-badge');
+                if (badge) {
+                    badge.textContent = count;
+                }
+            });
+        }
+
+        function initializeSectionControls() {
+            const sectionState = JSON.parse(localStorage.getItem('sectionCollapseState') || '{}');
+
+            document.querySelectorAll('.section').forEach(section => {
+                const status = section.dataset.status;
+                const header = section.querySelector('.section-header');
+
+                if (!header) return;
+
+                const isCollapsed = sectionState[status];
+                if (isCollapsed === undefined) {
+                    sectionState[status] = true; // padrão fechado
+                }
+
+                if (sectionState[status]) {
+                    section.classList.add('collapsed');
+                } else {
+                    section.classList.remove('collapsed');
+                }
+
+                header.addEventListener('click', () => {
+                    section.classList.toggle('collapsed');
+                    const collapsed = section.classList.contains('collapsed');
+                    sectionState[status] = collapsed;
+                    localStorage.setItem('sectionCollapseState', JSON.stringify(sectionState));
+                });
+            });
+
+            localStorage.setItem('sectionCollapseState', JSON.stringify(sectionState));
+        }
+
+        updateSectionCounts();
+        initializeSectionControls();
 
         // Função de logout
         function logout() {
@@ -1999,7 +2379,8 @@
         // Inicializar painel de usuário quando a página carrega
         window.addEventListener('load', function() {
             createUserPanel('userPanel');
-            
+            renderUserProfile();
+
             // Fechar modal de logout ao clicar fora
             const logoutModal = document.getElementById('logoutModal');
             logoutModal.addEventListener('click', function(event) {
