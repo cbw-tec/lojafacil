@@ -11,7 +11,7 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+         
         body {
             font-family: Arial, sans-serif;
             background: #f5f5f5;
@@ -1085,11 +1085,11 @@
     </script>
 
     <header>
-        <h1>🛍️ Histórico de Pedidos</h1>
+        <h1><i class="fas fa-shopping-bag"></i> Histórico de Pedidos</h1>
         <div style="display: flex; gap: 20px; align-items: center;">
             <div id="userPanel"></div>
             <div class="cart-icon" onclick="toggleCart()">
-                🛒
+                <i class="fas fa-shopping-cart"></i>
                 <span class="cart-count" id="cartCount">0</span>
             </div>
             <button onclick="logout()" style="background: #ff4444; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px;">Sair</button>
@@ -1106,7 +1106,7 @@
     <div class="modal" id="cartModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>🛒 Carrinho de Compras</h2>
+                <h2><i class="fas fa-shopping-cart"></i> Carrinho de Compras</h2>
                 <button class="close-modal" onclick="toggleCart()">&times;</button>
             </div>
             <div class="modal-body">
@@ -1964,7 +1964,7 @@
             // Simulação de cancelamento
             notificationModal.show(`Tem certeza que deseja cancelar o pedido ${pedidoId}?\n\nMotivo: ${motivo}\n\nEsta ação não pode ser desfeita.`, 'warning', 'Confirmar Cancelamento', ['Cancelar Pedido', 'Não, Voltar']).then((result) => {
                 if (result === 'Cancelar Pedido') {
-                    notificationModal.success(`Pedido ${pedidoId} cancelado com sucesso!\n\n📧 Você receberá um email de confirmação em breve.\n💰 Se o pedido foi pago, o reembolso será processado em 5-10 dias úteis.\n\nObrigado por sua compreensão.`, 'Cancelamento Confirmado');
+                    notificationModal.success(`Pedido ${pedidoId} cancelado com sucesso!\n\n<i class="fas fa-envelope"></i> Você receberá um email de confirmação em breve.\n<i class="fas fa-money-bill"></i> Se o pedido foi pago, o reembolso será processado em 5-10 dias úteis.\n\nObrigado por sua compreensão.`, 'Cancelamento Confirmado');
 
                     // Aqui seria feita uma chamada para o backend para cancelar o pedido
                     // Por enquanto, apenas fechamos o modal

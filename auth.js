@@ -464,9 +464,13 @@ class NotificationModal {
         return this.show(message, 'info', title);
     }
 }
-
+var notificationModal = null;
+setTimeout(() => {
+    // Verificar autenticação e criar painel de usuário se autenticado
+    notificationModal = new NotificationModal();
+}, 1000);
 // Criar instância global
-const notificationModal = new NotificationModal();
+
 
 /**
  * Tornar global para acesso fácil

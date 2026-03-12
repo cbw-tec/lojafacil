@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - Loja</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
     <style>
         * {
@@ -85,8 +86,7 @@
         .summary-item {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 15px;
-            padding-bottom: 15px;
+            margin-bottom: 10px;
             border-bottom: 1px solid #ddd;
         }
 
@@ -94,15 +94,22 @@
             border-bottom: none;
         }
 
+        .summary-subtotal {
+            color: #666;
+        }
+
+        .summary-frete {
+            color: #666;
+            font-weight: 500;
+        }
+
         .summary-total {
             display: flex;
             justify-content: space-between;
-            font-size: 18px;
             font-weight: bold;
             color: #333;
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 2px solid #007bff;
+            border-bottom: 1px solid #ddd;
+             padding-bottom: 10px;
         }
 
         .btn-checkout {
@@ -249,7 +256,7 @@
 
             <div>
                 <div class="form-section">
-                    <h2>Endereço de Entrega</h2>
+                    <h2>Detalhes de Entrega</h2>
                     <div class="form-group">
                         <label>Nome Completo</label>
                         <input id="nomeCompleto" type="text" placeholder="João Silva">
@@ -311,7 +318,7 @@
                     </div>
                     <div style="margin-top: 10px; padding: 10px; background: #f0f8ff; border-radius: 4px; border-left: 4px solid #007bff;">
                         <small style="color: #007bff; font-weight: 500;">
-                            💰 O frete será calculado automaticamente baseado na sua localização selecionada.
+                            <i class="fas fa-dollar-sign"></i> O frete será calculado automaticamente baseado na sua localização selecionada.
                         </small>
                         <details style="margin-top: 8px;">
                             <summary style="cursor: pointer; font-weight: 500; color: #007bff;">Ver tabela de fretes</summary>
@@ -343,11 +350,15 @@
             </div>
 
             <div class="order-summary">
-                <h2>Resumo do Pedido</h2>
+                <h2>Resumo do Pedido</h2> <br>
                 <div class="order-items" id="orderItems"></div>
-                <div class="summary-item" id="freteItem">
+                <div class="summary-item summary-subtotal" style="margin-top: 20px;">
+                    <span>Subtotal</span>
+                    <span id="subtotalPrice">0,00</span>
+                </div>
+                <div class="summary-item summary-frete" id="freteItem">
                     <span>Frete</span>
-                    <span id="fretePrice">Kz 0,00</span>
+                    <span id="fretePrice">0,00</span>
                 </div>
                 <div class="summary-total">
                     <span>Total:</span>
@@ -391,8 +402,52 @@
 
     <script>
         let generatedOTP = '';
+        let cart = []; // Variável para armazenar itens do carrinho
+
+        function loadCartFromLocalStorage() {
+            const storedCart = localStorage.getItem('cart');
+            cart = storedCart ? JSON.parse(storedCart) : [];
+            return cart;
+        }
+
+        function updateOrderSummary() {
+            const orderItemsDiv = document.getElementById('orderItems');
+            const subtotalEl = document.getElementById('subtotalPrice');
+            const totalPriceEl = document.getElementById('totalPrice');
+            
+            if (cart.length === 0) {
+                orderItemsDiv.innerHTML = '<p style="color: #999; padding: 20px; text-align: center;">Nenhum item no carrinho</p>';
+                if (subtotalEl) subtotalEl.textContent = 'Kz 0,00';
+                updateFrete();
+                return;
+            }
+
+            // Exibir itens do carrinho
+            const itemsHTML = cart.map(item => `
+                <div class="summary-item">
+                    <div>
+                        <strong>${item.name}</strong>
+                        <div style="font-size: 14px; color: #999; margin-top: 5px;">
+                            Qtd: ${item.quantity} × ${item.price.toFixed(2)}
+                        </div>
+                    </div>
+                    <span>${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            orderItemsDiv.innerHTML = itemsHTML;
+
+            // Calcular subtotal
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            if (subtotalEl) subtotalEl.textContent = `${subtotal.toFixed(2)}`;
+            
+            // Atualizar total com frete
+            updateFrete();
+        }
 
         function initiateOTP() {
+            if (!validateCheckoutForm()) return; // abort if form invalid
+
             // Generate random 6-digit code
             generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
             
@@ -415,7 +470,7 @@
             if (enteredOTP === generatedOTP) {
                 saveProfileFromCheckout();
 
-                messageEl.textContent = '✓ Código confirmado! Processando pedido...';
+                messageEl.textContent = '<i class="fas fa-check" style="color: green;"></i> Código confirmado! Processando pedido...';
                 messageEl.className = 'otp-message success';
                 messageEl.style.display = 'block';
                 
@@ -423,11 +478,16 @@
                     notificationModal.success('Pedido confirmado com sucesso! Você será redirecionado em breve.', 'Pedido Confirmado');
                     setTimeout(() => {
                         document.getElementById('otpModal').classList.remove('active');
+                        // esvaziar carrinho após confirmação
+                        cart = [];
+                        localStorage.removeItem('cart');
+                        // manter sessão ativa (já deve estar logado) e redirecionar ao histórico
+                        window.location.href = 'historico.html';
                         // Aqui iria a lógica para finalizar o pedido (enviar para backend, etc)
                     }, 2000);
                 }, 1500);
             } else {
-                messageEl.textContent = '✗ Código incorreto. Tente novamente.';
+                messageEl.textContent = '<i class="fas fa-times" style="color: red;"></i> Código incorreto. Tente novamente.';
                 messageEl.className = 'otp-message error';
                 messageEl.style.display = 'block';
                 document.getElementById('otpInput').value = '';
@@ -439,6 +499,40 @@
             document.getElementById('otpModal').classList.remove('active');
             document.getElementById('otpInput').value = '';
             document.getElementById('otpMessage').style.display = 'none';
+        }
+
+        // Função que valida campos obrigatórios do checkout
+        function validateCheckoutForm() {
+            const requiredIds = ['nomeCompleto','provincia','municipio','cidade','bairro','rua','telefone','email'];
+            for (const id of requiredIds) {
+                const el = document.getElementById(id);
+                if (!el || !el.value.trim()) {
+                    notificationModal.warning('Por favor, preencha todos os campos obrigatórios.', 'Dados Incompletos');
+                    el && el.focus();
+                    return false;
+                }
+            }
+            // Validações simples adicionais
+            const email = document.getElementById('email').value.trim();
+            const telefone = document.getElementById('telefone').value.trim();
+            const emailRegex = /\S+@\S+\.\S+/;
+            if (!emailRegex.test(email)) {
+                notificationModal.warning('Informe um email válido.', 'Email Inválido');
+                document.getElementById('email').focus();
+                return false;
+            }
+            const phoneRegex = /^\+?\d{7,}$/;
+            if (!phoneRegex.test(telefone)) {
+                notificationModal.warning('Informe um telefone válido.', 'Telefone Inválido');
+                document.getElementById('telefone').focus();
+                return false;
+            }
+            // garantia de carrinho não vazio
+            if (cart.length === 0) {
+                notificationModal.warning('Seu carrinho está vazio.', 'Carrinho Vazio');
+                return false;
+            }
+            return true;
         }
 
         // Preencher dados de checkout a partir do perfil do usuário
@@ -493,9 +587,24 @@
                 }
             });
 
-            // Adicionar event listener para o select de município
+            // Carregar carrinho do localStorage e atualizar resumo
+            loadCartFromLocalStorage();
+            updateOrderSummary();
+
+            // Adicionar event listeners para atualizar frete em tempo real
+            const provinciaSelect = document.getElementById('provincia');
             const municipioSelect = document.getElementById('municipio');
-            municipioSelect.addEventListener('change', updateFrete);
+            
+            if (provinciaSelect) {
+                provinciaSelect.addEventListener('change', function() {
+                    updateMunicipios();
+                    updateFrete();
+                });
+            }
+            
+            if (municipioSelect) {
+                municipioSelect.addEventListener('change', updateFrete);
+            }
 
             // Preencher dados do perfil
             fillCheckoutFromProfile();
@@ -556,6 +665,7 @@
             const selectedProvincia = provinciaSelect.value;
             const fretePriceEl = document.getElementById('fretePrice');
             const totalPriceEl = document.getElementById('totalPrice');
+            const subtotalEl = document.getElementById('subtotalPrice');
 
             let frete = 0;
             if (selectedProvincia && municipiosPorProvincia[selectedProvincia]) {
@@ -563,11 +673,13 @@
             }
 
             // Atualizar preço do frete
-            fretePriceEl.textContent = `Kz ${frete.toFixed(2)}`;
+            fretePriceEl.textContent = `${frete.toFixed(2)}`;
 
-            // Calcular novo total (produtos + frete)
-            const subtotal = 249.80; // Valor fixo dos produtos para este exemplo
+            // Calcular novo total (produtos do carrinho + frete)
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
             const total = subtotal + frete;
+            
+            if (subtotalEl) subtotalEl.textContent = `${subtotal.toFixed(2)}`;
             totalPriceEl.textContent = `Kz ${total.toFixed(2)}`;
         }
     </script>

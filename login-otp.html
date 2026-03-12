@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verificação OTP - Histórico de Pedidos</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.0.0-beta3/css/all.min.css">
     <style>
         * {
             margin: 0;
@@ -349,7 +350,7 @@
     <div class="container-otp">
         <!-- Seção do Logo -->
         <div class="logo-section">
-            <h1>🛍️ Loja Online</h1>
+            <h1><i class="fas fa-shopping-bag"></i> Loja Online</h1>
             <p>Aceda ao seu histórico de pedidos</p>
         </div>
 
@@ -370,11 +371,11 @@
             <div class="method-selection" style="margin-top: 25px;">
                 <label>
                     <input type="radio" name="method" value="email" checked>
-                    <span>📧 Receber OTP por Email</span>
+                    <span><i class="fas fa-envelope"></i> Receber OTP por Email</span>
                 </label>
                 <label>
                     <input type="radio" name="method" value="phone">
-                    <span>📱 Receber OTP por SMS</span>
+                    <span><i class="fas fa-mobile-alt"></i> Receber OTP por SMS</span>
                 </label>
             </div>
 
@@ -617,7 +618,7 @@
             await new Promise(resolve => setTimeout(resolve, 500));
 
             if (enteredOtp === currentOtp) {
-                showMessage('✓ Código verificado com sucesso!', 'success');
+                showMessage('<i class="fas fa-check" style="color: green;"></i> Código verificado com sucesso!', 'success');
                 
                 // Salvar sessão de verificação usando auth.js
                 otpAuth.createSession(selectedContact, selectedMethod);
